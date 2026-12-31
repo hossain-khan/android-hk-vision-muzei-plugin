@@ -251,6 +251,8 @@ private fun ColorPaletteBottomSheet(
         label = "meshDrift",
     )
 
+    // `MeshGradientPainter`'s configuration block executes in DrawScope, so reading the animated
+    // `drift` state updates vertex positions smoothly without recreating the painter or shaders.
     val meshPainter =
         remember(meshColors) {
             MeshGradientPainter(rows = 2, columns = 2, hasBicubicColor = true) {
@@ -287,6 +289,8 @@ private fun ColorPaletteBottomSheet(
         }
     }
 
+    // Hide the default handle and make the sheet container transparent so our custom handle and
+    // animated mesh gradient run edge-to-edge right into the rounded top corners.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
