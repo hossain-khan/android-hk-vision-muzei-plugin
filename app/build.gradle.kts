@@ -182,11 +182,20 @@ dependencies {
     // Firebase
     implementation(libs.firebase.crashlytics)
 
+    // Haze (frosted glass blur)
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
+    implementation(libs.haze.blur.materials)
+
     // Metro DI
     implementation(libs.metrox.android)
 
     // Muzei Plugin API (must stay intact for existing Muzei users)
     implementation(libs.muzei.api)
+
+    // Telephoto (sub-sampled zoomable photography viewer & peek overlay)
+    implementation(libs.telephoto.zoomable.image.coil3)
+    implementation(libs.telephoto.zoomable.peek.overlay)
 
     // Persistence & Background Work
     implementation(libs.androidx.datastore.preferences)

@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import me.saket.telephoto.zoomable.rememberZoomablePeekOverlayState
+import me.saket.telephoto.zoomable.zoomablePeekOverlay
 
 sealed interface MarkdownBlock {
     data class Heading(
@@ -249,6 +251,7 @@ fun MarkdownReader(
                                 Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 180.dp, max = 500.dp)
+                                    .zoomablePeekOverlay(rememberZoomablePeekOverlayState())
                                     .clip(RoundedCornerShape(14.dp)),
                         )
                         if (block.alt.isNotBlank()) {
