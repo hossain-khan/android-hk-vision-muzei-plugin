@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -50,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.window.core.layout.WindowSizeClass
 import com.hossainkhan.vision.R
 import com.hossainkhan.vision.circuit.detail.PhotoDetailScreen
 import com.hossainkhan.vision.circuit.gallery.GalleryScreen
@@ -348,11 +350,20 @@ private fun FeaturedExhibitionCard(
     onEnter: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
+    val isWideScreen = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val sizingModifier =
+        if (isWideScreen) {
+            Modifier.height(420.dp)
+        } else {
+            Modifier.aspectRatio(0.92f)
+        }
+
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .aspectRatio(0.92f)
+                .then(sizingModifier)
                 .clip(RoundedCornerShape(24.dp))
                 .clickable(onClick = onEnter),
     ) {
