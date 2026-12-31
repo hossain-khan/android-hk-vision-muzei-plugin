@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -37,6 +38,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -387,26 +389,37 @@ fun GalleryContent(
                     }
 
                     else -> {
-                        LazyVerticalStaggeredGrid(
-                            columns = StaggeredGridCells.Fixed(columnCount),
-                            contentPadding = PaddingValues(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalItemSpacing = 12.dp,
-                            modifier = Modifier.fillMaxSize(),
+                        val uniqueItems = remember(state.items) { state.items.distinctBy { it.id } }
+                        key(
+                            uniqueItems.size,
+                            state.filter.year,
+                            state.filter.camera,
+                            state.filter.bookmarkedOnly,
+                            state.filter.sort,
                         ) {
-                            items(state.items, key = { it.id }) { item ->
-                                GalleryTile(
-                                    item = item,
-                                    isBookmarked = item.id in state.bookmarkedIds,
-                                    onClick = {
-                                        state.eventSink(
-                                            GalleryScreen.Event.OpenItem(
-                                                item = item,
-                                                useSidePane = isExpanded,
-                                            ),
-                                        )
-                                    },
-                                )
+                            val gridState = rememberLazyStaggeredGridState()
+                            LazyVerticalStaggeredGrid(
+                                state = gridState,
+                                columns = StaggeredGridCells.Fixed(columnCount),
+                                contentPadding = PaddingValues(16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalItemSpacing = 12.dp,
+                                modifier = Modifier.fillMaxSize(),
+                            ) {
+                                items(uniqueItems, key = { it.id }) { item ->
+                                    GalleryTile(
+                                        item = item,
+                                        isBookmarked = item.id in state.bookmarkedIds,
+                                        onClick = {
+                                            state.eventSink(
+                                                GalleryScreen.Event.OpenItem(
+                                                    item = item,
+                                                    useSidePane = isExpanded,
+                                                ),
+                                            )
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
