@@ -54,7 +54,10 @@ android {
         }
         create("release") {
             val envKeystoreFile = System.getenv("KEYSTORE_FILE")?.let { rootProject.file(it) }
-            val propStoreFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
+            val propStoreFile =
+                keystoreProperties.getProperty("storeFile")?.let { path ->
+                    rootProject.file(path).takeIf { it.exists() } ?: file(path)
+                }
             storeFile = envKeystoreFile ?: propStoreFile ?: file("../keystore/debug.keystore")
             storePassword = System.getenv("KEYSTORE_PASSWORD")
                 ?: keystoreProperties.getProperty("storePassword")
