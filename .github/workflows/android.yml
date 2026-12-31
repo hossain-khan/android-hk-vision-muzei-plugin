@@ -11,20 +11,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-    # https://github.com/actions/setup-java
-    - name: set up JDK
-      uses: actions/setup-java@v4
-      with:
-        distribution: 'zulu'
-        # Use LTS version - https://www.oracle.com/ca-en/java/technologies/java-se-support-roadmap.html
-        java-version: '21'
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: '21'
 
-    - name: Lint & Build with Gradle
-      run: ./gradlew lintKotlin lint build
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
 
-    - name: Run Unit Tests
-      run: ./gradlew test
+      - name: Lint Kotlin
+        run: ./gradlew lintKotlin
 
-# NOTE: XML validation using node workflow is moved to `validations.yml` file.
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Run Unit Tests
+        run: ./gradlew testDebugUnitTest
