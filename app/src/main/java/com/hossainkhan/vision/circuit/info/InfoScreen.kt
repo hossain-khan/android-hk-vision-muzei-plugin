@@ -106,8 +106,15 @@ class InfoPresenter(
         val themeMode by preferences.themeMode.collectAsState(initial = ThemeMode.DARK)
 
         LaunchedEffect(Unit) {
-            repository.getSiteInfo().onSuccess { siteInfo = it }
-            repository.getPages().onSuccess { pages = it }
+            repository.getSiteInfo().onSuccess { info ->
+                siteInfo =
+                    info.copy(
+                        socials = info.socials.filter { it.name.lowercase() in ALLOWED_SOCIAL_NAMES },
+                    )
+            }
+            repository.getPages().onSuccess { allPages ->
+                pages = allPages.filter { it.slug.lowercase() in ALLOWED_PAGE_SLUGS }
+            }
         }
 
         return InfoScreen.State(
@@ -125,6 +132,11 @@ class InfoPresenter(
                 }
             }
         }
+    }
+
+    private companion object {
+        val ALLOWED_PAGE_SLUGS = setOf("about")
+        val ALLOWED_SOCIAL_NAMES = setOf("facebook", "instagram", "google-play")
     }
 
     @CircuitInject(InfoScreen::class, AppScope::class)
@@ -314,7 +326,7 @@ fun InfoContent(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
                                     Text(
-                                        text = social.name.replaceFirstChar { it.uppercase() },
+                                        text = formatSocialLabel(social.name),
                                         style = MaterialTheme.typography.titleSmall,
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
@@ -371,6 +383,12 @@ private fun StatChip(
         )
     }
 }
+
+private fun formatSocialLabel(rawName: String): String =
+    when (rawName.lowercase()) {
+        "google-play" -> "Google Play"
+        else -> rawName.replace("-", " ").split(" ").joinToString(" ") { word -> word.replaceFirstChar(Char::uppercase) }
+    }
 
 private fun launchMuzeiOrPlayStore(context: Context) {
     val candidates =
