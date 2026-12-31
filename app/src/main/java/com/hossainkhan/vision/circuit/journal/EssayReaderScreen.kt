@@ -36,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -46,6 +48,7 @@ import com.hossainkhan.vision.data.model.ContentItem
 import com.hossainkhan.vision.data.preferences.UserPreferencesRepository
 import com.hossainkhan.vision.data.repository.VisionRepository
 import com.hossainkhan.vision.ui.components.AdaptiveImage
+import com.hossainkhan.vision.ui.components.BookmarkIconButton
 import com.hossainkhan.vision.ui.components.MarkdownReader
 import com.hossainkhan.vision.ui.components.QuoteCard
 import com.hossainkhan.vision.ui.components.openInCustomTab
@@ -222,6 +225,7 @@ fun EssayReaderPane(
 ) {
     val context = LocalContext.current
     val topBarHazeState = rememberHazeState()
+    val scrollState = rememberScrollState()
 
     Box(
         modifier =
@@ -233,7 +237,7 @@ fun EssayReaderPane(
                 Modifier
                     .fillMaxSize()
                     .hazeSource(topBarHazeState)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(scrollState),
         ) {
             Spacer(modifier = Modifier.height(64.dp))
 
@@ -302,61 +306,70 @@ fun EssayReaderPane(
             }
         }
 
-        Row(
+        Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .align(Alignment.TopCenter)
-                    .hazeBlur(
-                        input = HazeInput.Sources(topBarHazeState),
-                        style = HazeMaterials.thin(),
-                    ).padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                    .align(Alignment.TopCenter),
         ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_back),
-                    contentDescription = "Back",
-                    tint = MaterialTheme.colorScheme.onSurface,
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .hazeBlur(
+                            input = HazeInput.Sources(topBarHazeState),
+                            style = HazeMaterials.thin(),
+                        ).padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = "Back",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Text(
+                    text = "JOURNAL",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
-            }
-            Text(
-                text = "JOURNAL",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = { shareLink(context, item.title, item.url) }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_share),
-                    contentDescription = "Share",
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            IconButton(onClick = { openInCustomTab(context, item.url) }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_open_in_browser),
-                    contentDescription = "Open in browser",
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            IconButton(onClick = onToggleBookmark) {
-                Icon(
-                    painter =
-                        painterResource(
-                            if (isBookmarked) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark_outline,
-                        ),
+                IconButton(onClick = { shareLink(context, item.title, item.url) }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_share),
+                        contentDescription = "Share",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                IconButton(onClick = { openInCustomTab(context, item.url) }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_open_in_browser),
+                        contentDescription = "Open in browser",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                BookmarkIconButton(
+                    isBookmarked = isBookmarked,
                     contentDescription = if (isBookmarked) "Remove bookmark" else "Save story",
-                    tint =
-                        if (isBookmarked) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
+                    onToggle = onToggleBookmark,
                 )
             }
+
+            // Hairline reading-progress bar driven in the layer phase (zero recomposition while scrolling).
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(2.dp)
+                        .graphicsLayer {
+                            val maxScroll = scrollState.maxValue
+                            scaleX = if (maxScroll > 0) (scrollState.value.toFloat() / maxScroll).coerceIn(0f, 1f) else 0f
+                            transformOrigin = TransformOrigin(0f, 0.5f)
+                        }.background(MaterialTheme.colorScheme.primary),
+            )
         }
     }
 }

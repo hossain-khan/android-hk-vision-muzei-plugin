@@ -34,6 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +45,7 @@ import com.hossainkhan.vision.R
 import com.hossainkhan.vision.data.model.ContentItem
 import com.hossainkhan.vision.data.preferences.UserPreferencesRepository
 import com.hossainkhan.vision.data.repository.VisionRepository
+import com.hossainkhan.vision.ui.components.BookmarkIconButton
 import com.hossainkhan.vision.ui.components.ColorPaletteStrip
 import com.hossainkhan.vision.ui.components.ExifBadgeRow
 import com.hossainkhan.vision.ui.components.MarkdownReader
@@ -216,6 +220,8 @@ fun PhotoDetailPane(
     var activePage by remember(item.id) { mutableIntStateOf(0) }
     val activeImage = images.getOrNull(activePage) ?: item.featuredImage
     val topBarHazeState = rememberHazeState()
+    val scrollState = rememberScrollState()
+    var heroHeightPx by remember(item.id) { mutableIntStateOf(0) }
 
     Box(
         modifier =
@@ -227,22 +233,30 @@ fun PhotoDetailPane(
                 Modifier
                     .fillMaxSize()
                     .hazeSource(topBarHazeState)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(scrollState),
         ) {
             Spacer(modifier = Modifier.height(64.dp))
 
             if (images.isNotEmpty()) {
+                // Clip outer bounds so the deferred parallax translation stays inside the hero frame.
                 Box(
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .aspectRatio(4f / 3f)
+                            .clipToBounds()
+                            .onSizeChanged { heroHeightPx = it.height }
                             .background(MaterialTheme.colorScheme.surfaceContainerLowest),
                 ) {
                     ZoomableGalleryPager(
                         images = images,
                         onPageChanged = { activePage = it },
-                        modifier = Modifier.fillMaxSize(),
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    translationY = scrollState.value * 0.3f
+                                },
                     )
                 }
             }
@@ -333,13 +347,35 @@ fun PhotoDetailPane(
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
+            // Fade the top-bar title in only after the hero scrolls out of view (deferred read)
+            // so the same exhibition title isn't echoed twice on screen at the same time.
             Text(
                 text = item.title,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .graphicsLayer {
+                            alpha =
+                                when {
+                                    images.isEmpty() -> {
+                                        1f
+                                    }
+
+                                    heroHeightPx <= 0 -> {
+                                        0f
+                                    }
+
+                                    else -> {
+                                        val fadeStart = heroHeightPx * 0.65f
+                                        val fadeEnd = heroHeightPx.toFloat()
+                                        ((scrollState.value - fadeStart) / (fadeEnd - fadeStart)).coerceIn(0f, 1f)
+                                    }
+                                }
+                        },
             )
             IconButton(onClick = { shareLink(context, item.title, item.url) }) {
                 Icon(
@@ -355,21 +391,11 @@ fun PhotoDetailPane(
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
-            IconButton(onClick = onToggleBookmark) {
-                Icon(
-                    painter =
-                        painterResource(
-                            if (isBookmarked) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark_outline,
-                        ),
-                    contentDescription = if (isBookmarked) "Remove bookmark" else "Save photo",
-                    tint =
-                        if (isBookmarked) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                )
-            }
+            BookmarkIconButton(
+                isBookmarked = isBookmarked,
+                contentDescription = if (isBookmarked) "Remove bookmark" else "Save photo",
+                onToggle = onToggleBookmark,
+            )
         }
     }
 }
