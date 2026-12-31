@@ -265,7 +265,13 @@ fun GalleryContent(
 ) {
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val isExpanded = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
-    val columnCount = if (windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)) 3 else 2
+    val isSidePaneOpen = isExpanded && state.selectedItem != null
+    val columnCount =
+        when {
+            isSidePaneOpen -> 2
+            windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) -> 3
+            else -> 2
+        }
 
     Surface(
         modifier = modifier.fillMaxSize(),
