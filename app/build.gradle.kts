@@ -33,9 +33,9 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
 
-        // Existing Play Store release was versionCode 18 / 2.0.0
-        versionCode = 19
-        versionName = "2.1.0"
+        // Existing Play Store release was versionCode 19 / 2.1.0
+        versionCode = 20
+        versionName = "2.2.0"
 
         // Authority for MuzeiArtProvider and MuzeiArtDocumentsProvider (must not change!)
         val hkVisionAuthorityValue = "com.hossainkhan.vision"
