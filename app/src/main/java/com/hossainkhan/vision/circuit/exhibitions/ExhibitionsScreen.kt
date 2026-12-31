@@ -61,6 +61,7 @@ import com.hossainkhan.vision.data.model.ContentItem
 import com.hossainkhan.vision.data.preferences.UserPreferencesRepository
 import com.hossainkhan.vision.data.repository.VisionRepository
 import com.hossainkhan.vision.ui.components.AdaptiveImage
+import com.hossainkhan.vision.ui.components.SharedPhotoTransition
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
@@ -260,6 +261,7 @@ fun ExhibitionsContent(
                                         RoomCard(
                                             index = index + 1,
                                             item = item,
+                                            enableSharedElement = true,
                                             onClick = { state.eventSink(ExhibitionsScreen.Event.OpenProject(item.slug)) },
                                         )
                                     }
@@ -276,9 +278,12 @@ fun ExhibitionsContent(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
                                     items(state.savedItems, key = { it.id }) { item ->
+                                        // Saved items can overlap with Featured or Virtual Rooms, so disable
+                                        // shared element here to keep every visible SharedTransitionKey unique.
                                         RoomCard(
                                             index = null,
                                             item = item,
+                                            enableSharedElement = false,
                                             onClick = {
                                                 if (item.type.apiValue == "post") {
                                                     state.eventSink(ExhibitionsScreen.Event.OpenPost(item.slug))
@@ -379,11 +384,17 @@ private fun FeaturedExhibitionCard(
                     .fillMaxSize()
                     .hazeSource(heroHazeState),
         ) {
-            AdaptiveImage(
-                url = item.featuredImage?.preferredDetailUrl,
-                contentDescription = item.title,
+            SharedPhotoTransition(
+                slug = item.slug,
+                clipShape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxSize(),
-            )
+            ) { sharedModifier ->
+                AdaptiveImage(
+                    url = item.featuredImage?.preferredDetailUrl,
+                    contentDescription = item.title,
+                    modifier = sharedModifier,
+                )
+            }
             Box(
                 modifier =
                     Modifier
@@ -487,6 +498,7 @@ private fun SectionHeader(
 private fun RoomCard(
     index: Int?,
     item: ContentItem,
+    enableSharedElement: Boolean,
     onClick: () -> Unit,
 ) {
     Box(
@@ -497,11 +509,18 @@ private fun RoomCard(
                 .clip(RoundedCornerShape(18.dp))
                 .clickable(onClick = onClick),
     ) {
-        AdaptiveImage(
-            url = item.featuredImage?.preferredGridUrl,
-            contentDescription = item.title,
+        SharedPhotoTransition(
+            slug = item.slug,
+            enabled = enableSharedElement,
+            clipShape = RoundedCornerShape(18.dp),
             modifier = Modifier.fillMaxSize(),
-        )
+        ) { sharedModifier ->
+            AdaptiveImage(
+                url = item.featuredImage?.preferredGridUrl,
+                contentDescription = item.title,
+                modifier = sharedModifier,
+            )
+        }
         Box(
             modifier =
                 Modifier

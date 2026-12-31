@@ -61,6 +61,7 @@ import com.hossainkhan.vision.data.model.SortOrder
 import com.hossainkhan.vision.data.preferences.UserPreferencesRepository
 import com.hossainkhan.vision.data.repository.VisionRepository
 import com.hossainkhan.vision.ui.components.AdaptiveImage
+import com.hossainkhan.vision.ui.components.SharedPhotoTransition
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
@@ -410,6 +411,7 @@ fun GalleryContent(
                                     GalleryTile(
                                         item = item,
                                         isBookmarked = item.id in state.bookmarkedIds,
+                                        enableSharedElement = !isExpanded,
                                         onClick = {
                                             state.eventSink(
                                                 GalleryScreen.Event.OpenItem(
@@ -431,6 +433,7 @@ fun GalleryContent(
                 PhotoDetailPane(
                     item = state.selectedItem,
                     isBookmarked = state.selectedItem.id in state.bookmarkedIds,
+                    enableSharedElement = false,
                     onBack = { state.eventSink(GalleryScreen.Event.CloseSidePane) },
                     onToggleBookmark = {
                         state.eventSink(GalleryScreen.Event.ToggleBookmark(state.selectedItem.id))
@@ -449,6 +452,7 @@ fun GalleryContent(
 private fun GalleryTile(
     item: ContentItem,
     isBookmarked: Boolean,
+    enableSharedElement: Boolean,
     onClick: () -> Unit,
 ) {
     val ratio = item.featuredImage?.aspectRatio?.coerceIn(0.72f, 1.55f) ?: 1f
@@ -460,11 +464,18 @@ private fun GalleryTile(
                 .clip(RoundedCornerShape(16.dp))
                 .clickable(onClick = onClick),
     ) {
-        AdaptiveImage(
-            url = item.featuredImage?.preferredGridUrl,
-            contentDescription = item.title,
+        SharedPhotoTransition(
+            slug = item.slug,
+            enabled = enableSharedElement,
+            clipShape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxSize(),
-        )
+        ) { sharedModifier ->
+            AdaptiveImage(
+                url = item.featuredImage?.preferredGridUrl,
+                contentDescription = item.title,
+                modifier = sharedModifier,
+            )
+        }
         Box(
             modifier =
                 Modifier

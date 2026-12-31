@@ -50,6 +50,7 @@ import com.hossainkhan.vision.ui.components.ColorPaletteStrip
 import com.hossainkhan.vision.ui.components.ExifBadgeRow
 import com.hossainkhan.vision.ui.components.MarkdownReader
 import com.hossainkhan.vision.ui.components.QuoteCard
+import com.hossainkhan.vision.ui.components.SharedPhotoTransition
 import com.hossainkhan.vision.ui.components.ZoomableGalleryPager
 import com.hossainkhan.vision.ui.components.openInCustomTab
 import com.hossainkhan.vision.ui.components.shareLink
@@ -214,6 +215,7 @@ fun PhotoDetailPane(
     onBack: () -> Unit,
     onToggleBookmark: () -> Unit,
     modifier: Modifier = Modifier,
+    enableSharedElement: Boolean = true,
 ) {
     val context = LocalContext.current
     val images = remember(item) { item.allImages }
@@ -238,8 +240,11 @@ fun PhotoDetailPane(
             Spacer(modifier = Modifier.height(64.dp))
 
             if (images.isNotEmpty()) {
-                // Clip outer bounds so the deferred parallax translation stays inside the hero frame.
-                Box(
+                // Attach sharedElement to the outer hero container (outside Telephoto's zoom layer
+                // and outside the parallax graphicsLayer) so morph and pinch-zoom transforms don't conflict.
+                SharedPhotoTransition(
+                    slug = item.slug,
+                    enabled = enableSharedElement,
                     modifier =
                         Modifier
                             .fillMaxWidth()
@@ -247,17 +252,19 @@ fun PhotoDetailPane(
                             .clipToBounds()
                             .onSizeChanged { heroHeightPx = it.height }
                             .background(MaterialTheme.colorScheme.surfaceContainerLowest),
-                ) {
-                    ZoomableGalleryPager(
-                        images = images,
-                        onPageChanged = { activePage = it },
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    translationY = scrollState.value * 0.3f
-                                },
-                    )
+                ) { sharedModifier ->
+                    Box(modifier = sharedModifier) {
+                        ZoomableGalleryPager(
+                            images = images,
+                            onPageChanged = { activePage = it },
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        translationY = scrollState.value * 0.3f
+                                    },
+                        )
+                    }
                 }
             }
 

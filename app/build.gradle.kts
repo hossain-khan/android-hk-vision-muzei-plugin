@@ -172,6 +172,7 @@ dependencies {
     implementation(libs.circuit.foundation)
     implementation(libs.circuit.overlay)
     implementation(libs.circuit.serialization)
+    implementation(libs.circuit.sharedelements)
     implementation(libs.circuitx.gestureNav)
     implementation(libs.circuitx.overlays)
 

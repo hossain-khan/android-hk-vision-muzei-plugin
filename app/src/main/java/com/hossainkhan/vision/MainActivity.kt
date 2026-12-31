@@ -21,7 +21,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -100,52 +103,55 @@ class MainActivity(
                     val currentScreen = navStack.topRecord?.screen
                     val isTopLevel = TopLevelTab.entries.any { it.screen == currentScreen }
 
+                    // Keep a single NavigableCircuitContent in the composition tree so Circuit's
+                    // AnimatedContent and shared-element transitions survive tab -> detail pushes.
+                    // Toggling layoutType hides bottom/rail chrome without recreating the nav host.
+                    val adaptiveInfo = currentWindowAdaptiveInfoV2()
+                    val layoutType =
+                        if (isTopLevel) {
+                            NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
+                        } else {
+                            NavigationSuiteType.None
+                        }
+
                     SharedElementTransitionLayout {
                         ContentWithOverlays {
-                            if (isTopLevel) {
-                                NavigationSuiteScaffold(
-                                    navigationSuiteItems = {
-                                        TopLevelTab.entries.forEach { tab ->
-                                            item(
-                                                selected = currentScreen == tab.screen,
-                                                onClick = {
-                                                    if (currentScreen != tab.screen) {
-                                                        navigator.resetRoot(tab.screen)
-                                                    }
-                                                },
-                                                icon = {
-                                                    Icon(
-                                                        painter = painterResource(tab.iconRes),
-                                                        contentDescription = tab.label,
-                                                    )
-                                                },
-                                                label = { Text(tab.label) },
-                                            )
-                                        }
-                                    },
-                                ) {
-                                    Box(
-                                        modifier =
-                                            Modifier
-                                                .fillMaxSize()
-                                                .background(MaterialTheme.colorScheme.background)
-                                                .windowInsetsPadding(WindowInsets.statusBars),
-                                    ) {
-                                        NavigableCircuitContent(
-                                            navigator = navigator,
-                                            navStack = navStack,
-                                            decoratorFactory = remember { GestureNavigationDecorationFactory() },
+                            NavigationSuiteScaffold(
+                                layoutType = layoutType,
+                                navigationSuiteItems = {
+                                    TopLevelTab.entries.forEach { tab ->
+                                        item(
+                                            selected = currentScreen == tab.screen,
+                                            onClick = {
+                                                if (currentScreen != tab.screen) {
+                                                    navigator.resetRoot(tab.screen)
+                                                }
+                                            },
+                                            icon = {
+                                                Icon(
+                                                    painter = painterResource(tab.iconRes),
+                                                    contentDescription = tab.label,
+                                                )
+                                            },
+                                            label = { Text(tab.label) },
                                         )
                                     }
-                                }
-                            } else {
+                                },
+                            ) {
+                                val contentInsets =
+                                    if (isTopLevel) {
+                                        Modifier.windowInsetsPadding(WindowInsets.statusBars)
+                                    } else {
+                                        Modifier
+                                            .windowInsetsPadding(WindowInsets.statusBars)
+                                            .windowInsetsPadding(WindowInsets.navigationBars)
+                                    }
                                 Box(
                                     modifier =
                                         Modifier
                                             .fillMaxSize()
                                             .background(MaterialTheme.colorScheme.background)
-                                            .windowInsetsPadding(WindowInsets.statusBars)
-                                            .windowInsetsPadding(WindowInsets.navigationBars),
+                                            .then(contentInsets),
                                 ) {
                                     NavigableCircuitContent(
                                         navigator = navigator,
