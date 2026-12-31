@@ -35,7 +35,7 @@ android {
 
         // Existing Play Store release was versionCode 17 / 1.14
         versionCode = 18
-        versionName = "1.15.0"
+        versionName = "2.0.0"
 
         // Authority for MuzeiArtProvider and MuzeiArtDocumentsProvider (must not change!)
         val hkVisionAuthorityValue = "com.hossainkhan.vision"
