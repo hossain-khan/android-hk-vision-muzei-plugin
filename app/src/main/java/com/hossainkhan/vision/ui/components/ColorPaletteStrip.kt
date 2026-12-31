@@ -422,7 +422,7 @@ private fun ColorPaletteBottomSheet(
                     }
                 }
 
-                // Frosted footer container for subtle visual grounding
+                // Frosted footer container matching header blur strength for uniform contrast
                 Box(
                     modifier =
                         Modifier
@@ -430,10 +430,10 @@ private fun ColorPaletteBottomSheet(
                             .clip(RoundedCornerShape(14.dp))
                             .hazeBlur(
                                 input = HazeInput.Sources(meshHazeState),
-                                style = HazeMaterials.ultraThin(),
+                                style = HazeMaterials.thin(),
                             ).border(
-                                width = 0.5.dp,
-                                color = GalleryIvory.copy(alpha = 0.18f),
+                                width = 0.75.dp,
+                                color = GalleryIvory.copy(alpha = 0.24f),
                                 shape = RoundedCornerShape(14.dp),
                             ).padding(horizontal = 14.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center,
