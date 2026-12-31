@@ -1,34 +1,27 @@
 package com.hossainkhan.vision.data
 
-import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import retrofit2.converter.moshi.MoshiConverterFactory
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 /**
- * Singleton service that provides the configured [HkVisionApi] Retrofit instance.
- *
- * Uses [OkHttpClient] for HTTP transport and [Moshi] with [KotlinJsonAdapterFactory]
- * for JSON deserialization. The base URL points to [https://vision.hossainkhan.com/].
+ * Singleton service for the legacy `photos.json` feed used by the Muzei plugin.
  */
 object HkVisionService {
     private const val BASE_URL = "https://vision.hossainkhan.com/"
 
     private val okHttpClient: OkHttpClient = OkHttpClient.Builder().build()
 
-    private val moshi: Moshi =
-        Moshi
-            .Builder()
-            .add(KotlinJsonAdapterFactory())
-            .build()
+    private val json: Json = Json { ignoreUnknownKeys = true }
 
     val api: HkVisionApi by lazy {
         Retrofit
             .Builder()
             .baseUrl(BASE_URL)
             .client(okHttpClient)
-            .addConverterFactory(MoshiConverterFactory.create(moshi))
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(HkVisionApi::class.java)
     }
