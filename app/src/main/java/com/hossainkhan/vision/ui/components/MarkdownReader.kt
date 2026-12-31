@@ -2,10 +2,14 @@ package com.hossainkhan.vision.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,9 +54,19 @@ sealed interface MarkdownBlock {
     data object Divider : MarkdownBlock
 }
 
+private const val VISION_SITE_ORIGIN = "https://vision.hossainkhan.com"
 private val IMAGE_REGEX = Regex("""^!\[(.*?)]\((.*?)\)$""")
 private val BULLET_REGEX = Regex("""^[-*+]\s+(.*)$""")
 private val INLINE_TOKEN_REGEX = Regex("""\*\*(.+?)\*\*|\*(.+?)\*|\[(.+?)]\((.+?)\)""")
+
+internal fun resolveVisionImageUrl(rawUrl: String): String {
+    val trimmed = rawUrl.trim()
+    return when {
+        trimmed.startsWith("http://") || trimmed.startsWith("https://") -> trimmed
+        trimmed.startsWith("/") -> "$VISION_SITE_ORIGIN$trimmed"
+        else -> "$VISION_SITE_ORIGIN/$trimmed"
+    }
+}
 
 /**
  * Parses `body_markdown_clean` into structured blocks suitable for native Compose rendering.
@@ -98,7 +112,12 @@ fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
             IMAGE_REGEX.matches(line) -> {
                 flushParagraph()
                 val match = IMAGE_REGEX.matchEntire(line)!!
-                blocks.add(MarkdownBlock.Image(alt = match.groupValues[1], url = match.groupValues[2]))
+                blocks.add(
+                    MarkdownBlock.Image(
+                        alt = match.groupValues[1],
+                        url = resolveVisionImageUrl(match.groupValues[2]),
+                    ),
+                )
             }
 
             BULLET_REGEX.matches(line) -> {
@@ -123,8 +142,15 @@ fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
 fun MarkdownReader(
     markdown: String,
     modifier: Modifier = Modifier,
+    ignoredImageUrls: Set<String> = emptySet(),
 ) {
-    val blocks = remember(markdown) { parseMarkdownBlocks(markdown) }
+    val blocks =
+        remember(markdown, ignoredImageUrls) {
+            val normalizedIgnored = ignoredImageUrls.map { resolveVisionImageUrl(it) }.toSet()
+            parseMarkdownBlocks(markdown).filterNot { block ->
+                block is MarkdownBlock.Image && block.url in normalizedIgnored
+            }
+        }
     val linkColor = MaterialTheme.colorScheme.primary
 
     Column(
@@ -161,21 +187,23 @@ fun MarkdownReader(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
+                                .height(IntrinsicSize.Min)
                                 .background(
                                     color = MaterialTheme.colorScheme.surfaceContainer,
                                     shape = RoundedCornerShape(12.dp),
                                 ).padding(14.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Column(
+                        Box(
                             modifier =
                                 Modifier
                                     .width(3.dp)
+                                    .fillMaxHeight()
                                     .background(
                                         color = MaterialTheme.colorScheme.primary,
                                         shape = RoundedCornerShape(2.dp),
                                     ),
-                        ) {}
+                        )
                         Text(
                             text = formatInlineMarkdown(block.text, linkColor),
                             style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic),

@@ -305,7 +305,17 @@ fun EssayReaderPane(
                 QuoteCard(quote = quote)
             }
             if (item.bodyMarkdownClean.isNotBlank()) {
-                MarkdownReader(markdown = item.bodyMarkdownClean)
+                val heroUrls =
+                    remember(item.featuredImage) {
+                        listOfNotNull(
+                            item.featuredImage?.url?.takeIf(String::isNotBlank),
+                            item.featuredImage?.path?.takeIf(String::isNotBlank),
+                        ).toSet()
+                    }
+                MarkdownReader(
+                    markdown = item.bodyMarkdownClean,
+                    ignoredImageUrls = heroUrls,
+                )
             } else if (item.excerpt.isNotBlank()) {
                 Text(
                     text = item.excerpt,

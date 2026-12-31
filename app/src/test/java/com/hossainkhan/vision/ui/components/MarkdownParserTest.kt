@@ -41,6 +41,18 @@ class MarkdownParserTest {
     }
 
     @Test
+    fun `resolves relative image paths against vision site origin`() {
+        val blocks = parseMarkdownBlocks("![Crimson Carpet](/images/front-page/crimson.jpg)")
+
+        assertThat(blocks).containsExactly(
+            MarkdownBlock.Image(
+                alt = "Crimson Carpet",
+                url = "https://vision.hossainkhan.com/images/front-page/crimson.jpg",
+            ),
+        )
+    }
+
+    @Test
     fun `returns empty list for blank markdown`() {
         assertThat(parseMarkdownBlocks("   \n  ")).isEmpty()
     }
