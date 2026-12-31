@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -271,59 +274,67 @@ fun EssayReaderPane(
             }
         }
 
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            item.date?.take(10)?.takeIf { it.isNotBlank() }?.let { date ->
+            Column(
+                modifier =
+                    Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
                 Text(
-                    text = date,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    text = item.title,
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
+                item.date?.take(10)?.takeIf { it.isNotBlank() }?.let { date ->
+                    Text(
+                        text = date,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                item.featuredImage?.let { hero ->
+                    AdaptiveImage(
+                        url = hero.preferredDetailUrl,
+                        contentDescription = item.title,
+                        contentScale = ContentScale.Fit,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 520.dp)
+                                .aspectRatio(hero.aspectRatio)
+                                .clip(RoundedCornerShape(18.dp)),
+                    )
+                }
+                item.quote?.let { quote ->
+                    QuoteCard(quote = quote)
+                }
+                if (item.bodyMarkdownClean.isNotBlank()) {
+                    val heroUrls =
+                        remember(item.featuredImage) {
+                            listOfNotNull(
+                                item.featuredImage?.url?.takeIf(String::isNotBlank),
+                                item.featuredImage?.path?.takeIf(String::isNotBlank),
+                            ).toSet()
+                        }
+                    MarkdownReader(
+                        markdown = item.bodyMarkdownClean,
+                        ignoredImageUrls = heroUrls,
+                    )
+                } else if (item.excerpt.isNotBlank()) {
+                    Text(
+                        text = item.excerpt,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(modifier = Modifier.height(32.dp))
             }
-            item.featuredImage?.preferredDetailUrl?.let { heroUrl ->
-                AdaptiveImage(
-                    url = heroUrl,
-                    contentDescription = item.title,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(16f / 10f)
-                            .clip(RoundedCornerShape(18.dp)),
-                )
-            }
-            item.quote?.let { quote ->
-                QuoteCard(quote = quote)
-            }
-            if (item.bodyMarkdownClean.isNotBlank()) {
-                val heroUrls =
-                    remember(item.featuredImage) {
-                        listOfNotNull(
-                            item.featuredImage?.url?.takeIf(String::isNotBlank),
-                            item.featuredImage?.path?.takeIf(String::isNotBlank),
-                        ).toSet()
-                    }
-                MarkdownReader(
-                    markdown = item.bodyMarkdownClean,
-                    ignoredImageUrls = heroUrls,
-                )
-            } else if (item.excerpt.isNotBlank()) {
-                Text(
-                    text = item.excerpt,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }

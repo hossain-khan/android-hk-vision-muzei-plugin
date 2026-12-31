@@ -53,6 +53,14 @@ class MarkdownParserTest {
     }
 
     @Test
+    fun `normalizes resized image suffixes for deduplication`() {
+        val resized = normalizeImageDedupKey("https://vision.hossainkhan.com/images/2025-10/beacon-1700x1000.jpg")
+        val rawRelative = normalizeImageDedupKey("/images/2025-10/beacon.jpg")
+
+        assertThat(resized).isEqualTo(rawRelative)
+    }
+
+    @Test
     fun `returns empty list for blank markdown`() {
         assertThat(parseMarkdownBlocks("   \n  ")).isEmpty()
     }

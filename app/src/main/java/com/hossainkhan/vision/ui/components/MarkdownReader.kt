@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -56,6 +58,7 @@ sealed interface MarkdownBlock {
 
 private const val VISION_SITE_ORIGIN = "https://vision.hossainkhan.com"
 private val IMAGE_REGEX = Regex("""^!\[(.*?)]\((.*?)\)$""")
+private val RESIZED_IMAGE_SUFFIX_REGEX = Regex("""-\d+x\d+(?=\.[a-zA-Z0-9]+$)""")
 private val BULLET_REGEX = Regex("""^[-*+]\s+(.*)$""")
 private val INLINE_TOKEN_REGEX = Regex("""\*\*(.+?)\*\*|\*(.+?)\*|\[(.+?)]\((.+?)\)""")
 
@@ -67,6 +70,12 @@ internal fun resolveVisionImageUrl(rawUrl: String): String {
         else -> "$VISION_SITE_ORIGIN/$trimmed"
     }
 }
+
+/**
+ * Strips resized dimension suffixes (e.g. `-1700x1000.jpg` -> `.jpg`) so featured images
+ * match their un-resized raw counterpart embedded in markdown bodies.
+ */
+internal fun normalizeImageDedupKey(rawUrl: String): String = resolveVisionImageUrl(rawUrl).replace(RESIZED_IMAGE_SUFFIX_REGEX, "")
 
 /**
  * Parses `body_markdown_clean` into structured blocks suitable for native Compose rendering.
@@ -146,9 +155,9 @@ fun MarkdownReader(
 ) {
     val blocks =
         remember(markdown, ignoredImageUrls) {
-            val normalizedIgnored = ignoredImageUrls.map { resolveVisionImageUrl(it) }.toSet()
+            val normalizedIgnored = ignoredImageUrls.map { normalizeImageDedupKey(it) }.toSet()
             parseMarkdownBlocks(markdown).filterNot { block ->
-                block is MarkdownBlock.Image && block.url in normalizedIgnored
+                block is MarkdownBlock.Image && normalizeImageDedupKey(block.url) in normalizedIgnored
             }
         }
     val linkColor = MaterialTheme.colorScheme.primary
@@ -235,10 +244,11 @@ fun MarkdownReader(
                         AdaptiveImage(
                             url = block.url,
                             contentDescription = block.alt.ifBlank { null },
+                            contentScale = ContentScale.Fit,
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .aspectRatio(4f / 3f)
+                                    .heightIn(min = 180.dp, max = 500.dp)
                                     .clip(RoundedCornerShape(14.dp)),
                         )
                         if (block.alt.isNotBlank()) {
