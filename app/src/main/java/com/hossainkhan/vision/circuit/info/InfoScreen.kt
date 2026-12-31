@@ -3,8 +3,11 @@ package com.hossainkhan.vision.circuit.info
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,8 +18,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -39,8 +44,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.google.android.apps.muzei.api.MuzeiContract
@@ -53,6 +63,9 @@ import com.hossainkhan.vision.data.preferences.ThemeMode
 import com.hossainkhan.vision.data.preferences.UserPreferencesRepository
 import com.hossainkhan.vision.data.repository.VisionRepository
 import com.hossainkhan.vision.ui.components.openInCustomTab
+import com.hossainkhan.vision.ui.theme.MuzeiBrandBlue
+import com.hossainkhan.vision.ui.theme.MuzeiInstalledAccent
+import com.hossainkhan.vision.ui.theme.MuzeiInstalledAccentLight
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
@@ -109,6 +122,7 @@ class InfoPresenter(
             repository.getSiteInfo().onSuccess { info ->
                 siteInfo =
                     info.copy(
+                        tagline = info.tagline.replace("though H.K.'s", "through H.K.'s"),
                         socials = info.socials.filter { it.name.lowercase() in ALLOWED_SOCIAL_NAMES },
                     )
             }
@@ -235,37 +249,11 @@ fun InfoContent(
                 }
 
                 item {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                .padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Text(
-                            text = "Muzei Live Wallpaper Plugin",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text =
-                                if (isMuzeiInstalled) {
-                                    "Muzei is installed. Set H.K. Vision as your rotating live wallpaper source."
-                                } else {
-                                    "Install Muzei Live Wallpaper to rotate H.K. Vision photos automatically."
-                                },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Button(
-                            onClick = { launchMuzeiOrPlayStore(context) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(if (isMuzeiInstalled) "Choose H.K. Vision in Muzei" else "Get Muzei on Google Play")
-                        }
-                    }
+                    MuzeiFeatureCard(
+                        isMuzeiInstalled = isMuzeiInstalled,
+                        themeMode = state.themeMode,
+                        onActionClick = { launchMuzeiOrPlayStore(context) },
+                    )
                 }
 
                 if (state.pages.isNotEmpty()) {
@@ -352,6 +340,131 @@ fun InfoContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MuzeiFeatureCard(
+    isMuzeiInstalled: Boolean,
+    themeMode: ThemeMode,
+    onActionClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isDark =
+        when (themeMode) {
+            ThemeMode.DARK -> true
+            ThemeMode.LIGHT -> false
+            ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        }
+    val statusColor =
+        when {
+            isMuzeiInstalled && isDark -> MuzeiInstalledAccent
+            isMuzeiInstalled -> MuzeiInstalledAccentLight
+            else -> MaterialTheme.colorScheme.primary
+        }
+    val ambientAlpha = if (isDark) 0.18f else 0.10f
+
+    Box(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .background(
+                    Brush.radialGradient(
+                        colors =
+                            listOf(
+                                MuzeiBrandBlue.copy(alpha = ambientAlpha),
+                                Color.Transparent,
+                            ),
+                        center = Offset(x = 80f, y = 80f),
+                        radius = 480f,
+                    ),
+                ).border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
+                    shape = RoundedCornerShape(20.dp),
+                ),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.muzei_app_icon),
+                    contentDescription = "Muzei Live Wallpaper icon",
+                    modifier =
+                        Modifier
+                            .size(56.dp)
+                            .shadow(elevation = 6.dp, shape = CircleShape)
+                            .clip(CircleShape)
+                            .border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f),
+                                shape = CircleShape,
+                            ),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "Muzei Live Wallpaper",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier =
+                            Modifier
+                                .clip(CircleShape)
+                                .background(statusColor.copy(alpha = 0.16f))
+                                .padding(horizontal = 10.dp, vertical = 3.dp),
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(statusColor),
+                        )
+                        Text(
+                            text = if (isMuzeiInstalled) "Installed" else "Companion App",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = statusColor,
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = "Rotate H.K. Vision photography automatically as your home & lock screen wallpaper.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Button(
+                onClick = onActionClick,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(if (isMuzeiInstalled) "Choose H.K. Vision in Muzei" else "Get Muzei on Google Play")
+            }
+
+            if (isMuzeiInstalled) {
+                Text(
+                    text = "Updates every 3 hours by default inside Muzei.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }

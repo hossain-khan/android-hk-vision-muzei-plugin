@@ -28,3 +28,8 @@ val GalleryLightOnSurfaceVariant = Color(0xFF574F45)
 val GalleryLightPrimary = Color(0xFF9C4B1F)
 val GalleryLightPrimaryContainer = Color(0xFFFFDBCA)
 val GalleryLightOutline = Color(0xFF847A6D)
+
+// Muzei companion card accent (sampled from muzei_app_icon.xml)
+val MuzeiBrandBlue = Color(0xFF3C6CAE)
+val MuzeiInstalledAccent = Color(0xFF7BC47F)
+val MuzeiInstalledAccentLight = Color(0xFF2E6F36)
