@@ -1,6 +1,7 @@
 package com.hossainkhan.vision.ui.components
 
 import com.google.common.truth.Truth.assertThat
+import com.hossainkhan.vision.data.model.normalizeImageDedupKey
 import org.junit.Test
 
 class MarkdownParserTest {
@@ -58,6 +59,53 @@ class MarkdownParserTest {
         val rawRelative = normalizeImageDedupKey("/images/2025-10/beacon.jpg")
 
         assertThat(resized).isEqualTo(rawRelative)
+    }
+
+    @Test
+    fun `filters duplicate gallery image and leading heading matching item title`() {
+        val markdown =
+            """
+            ![](/images/front-page/PXL_20251015_181046619.NIGHT-the-cactus-pot.jpg)
+
+            ## The Cactus Pot 🏖️
+            The iconic red sandstone cliffs of Cavendish Beach.
+            """.trimIndent()
+
+        val blocks =
+            filterMarkdownBlocks(
+                blocks = parseMarkdownBlocks(markdown),
+                ignoredImageUrls =
+                    setOf(
+                        "https://vision.hossainkhan.com/images/front-page/" +
+                            "PXL_20251015_181046619.NIGHT-the-cactus-pot-1600x1200.jpg",
+                    ),
+                duplicateTitle = "The Cactus Pot 🏖️",
+            )
+
+        assertThat(blocks).containsExactly(
+            MarkdownBlock.Paragraph("The iconic red sandstone cliffs of Cavendish Beach."),
+        )
+    }
+
+    @Test
+    fun `keeps leading heading when it differs from item title`() {
+        val markdown =
+            """
+            ## Behind the Lens
+            Some story text.
+            """.trimIndent()
+
+        val blocks =
+            filterMarkdownBlocks(
+                blocks = parseMarkdownBlocks(markdown),
+                duplicateTitle = "The Cactus Pot 🏖️",
+            )
+
+        assertThat(blocks)
+            .containsExactly(
+                MarkdownBlock.Heading(level = 2, text = "Behind the Lens"),
+                MarkdownBlock.Paragraph("Some story text."),
+            ).inOrder()
     }
 
     @Test

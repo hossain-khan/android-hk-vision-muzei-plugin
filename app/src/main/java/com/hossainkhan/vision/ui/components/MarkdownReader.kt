@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.hossainkhan.vision.data.model.normalizeImageDedupKey
+import com.hossainkhan.vision.data.model.resolveVisionImageUrl
 import me.saket.telephoto.zoomable.rememberZoomablePeekOverlayState
 import me.saket.telephoto.zoomable.zoomablePeekOverlay
 
@@ -58,26 +60,9 @@ sealed interface MarkdownBlock {
     data object Divider : MarkdownBlock
 }
 
-private const val VISION_SITE_ORIGIN = "https://vision.hossainkhan.com"
 private val IMAGE_REGEX = Regex("""^!\[(.*?)]\((.*?)\)$""")
-private val RESIZED_IMAGE_SUFFIX_REGEX = Regex("""-\d+x\d+(?=\.[a-zA-Z0-9]+$)""")
 private val BULLET_REGEX = Regex("""^[-*+]\s+(.*)$""")
 private val INLINE_TOKEN_REGEX = Regex("""\*\*(.+?)\*\*|\*(.+?)\*|\[(.+?)]\((.+?)\)""")
-
-internal fun resolveVisionImageUrl(rawUrl: String): String {
-    val trimmed = rawUrl.trim()
-    return when {
-        trimmed.startsWith("http://") || trimmed.startsWith("https://") -> trimmed
-        trimmed.startsWith("/") -> "$VISION_SITE_ORIGIN$trimmed"
-        else -> "$VISION_SITE_ORIGIN/$trimmed"
-    }
-}
-
-/**
- * Strips resized dimension suffixes (e.g. `-1700x1000.jpg` -> `.jpg`) so featured images
- * match their un-resized raw counterpart embedded in markdown bodies.
- */
-internal fun normalizeImageDedupKey(rawUrl: String): String = resolveVisionImageUrl(rawUrl).replace(RESIZED_IMAGE_SUFFIX_REGEX, "")
 
 /**
  * Parses `body_markdown_clean` into structured blocks suitable for native Compose rendering.
@@ -147,6 +132,39 @@ fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
 }
 
 /**
+ * Removes duplicate gallery images and an optional leading heading that repeats the screen title.
+ *
+ * Heading deduplication runs *after* image filtering because API markdown bodies often place the
+ * hero image right before the repeated title heading, e.g. `project:the-cactus-pot`:
+ * ```markdown
+ * ![](/images/front-page/PXL_20251015_181046619.NIGHT-the-cactus-pot.jpg)
+ *
+ * ## The Cactus Pot 🏖️
+ * The iconic red sandstone cliffs of Cavendish Beach...
+ * ```
+ * Because the detail screen already renders the title in both the top bar and card header,
+ * dropping the matching leading heading avoids displaying `"The Cactus Pot 🏖️"` three times.
+ */
+internal fun filterMarkdownBlocks(
+    blocks: List<MarkdownBlock>,
+    ignoredImageUrls: Set<String> = emptySet(),
+    duplicateTitle: String? = null,
+): List<MarkdownBlock> {
+    val normalizedIgnored = ignoredImageUrls.map { normalizeImageDedupKey(it) }.toSet()
+    val filtered =
+        blocks.filterNot { block ->
+            block is MarkdownBlock.Image && normalizeImageDedupKey(block.url) in normalizedIgnored
+        }
+    val normalizedTitle = duplicateTitle?.trim()?.takeIf { it.isNotEmpty() } ?: return filtered
+    val first = filtered.firstOrNull()
+    return if (first is MarkdownBlock.Heading && first.text.trim().equals(normalizedTitle, ignoreCase = true)) {
+        filtered.drop(1)
+    } else {
+        filtered
+    }
+}
+
+/**
  * Renders markdown content natively using Material 3 Expressive typography and color tokens.
  */
 @Composable
@@ -154,13 +172,15 @@ fun MarkdownReader(
     markdown: String,
     modifier: Modifier = Modifier,
     ignoredImageUrls: Set<String> = emptySet(),
+    duplicateTitle: String? = null,
 ) {
     val blocks =
-        remember(markdown, ignoredImageUrls) {
-            val normalizedIgnored = ignoredImageUrls.map { normalizeImageDedupKey(it) }.toSet()
-            parseMarkdownBlocks(markdown).filterNot { block ->
-                block is MarkdownBlock.Image && normalizeImageDedupKey(block.url) in normalizedIgnored
-            }
+        remember(markdown, ignoredImageUrls, duplicateTitle) {
+            filterMarkdownBlocks(
+                blocks = parseMarkdownBlocks(markdown),
+                ignoredImageUrls = ignoredImageUrls,
+                duplicateTitle = duplicateTitle,
+            )
         }
     val linkColor = MaterialTheme.colorScheme.primary
 
