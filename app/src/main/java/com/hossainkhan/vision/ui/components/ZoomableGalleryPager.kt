@@ -1,8 +1,6 @@
 package com.hossainkhan.vision.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -16,23 +14,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.hossainkhan.vision.data.model.ImageAsset
+import me.saket.telephoto.zoomable.coil3.ZoomableAsyncImage
+import me.saket.telephoto.zoomable.rememberZoomableImageState
 
 /**
- * Swipeable full-screen gallery pager with pinch-to-zoom, pan, and double-tap zoom toggle.
+ * Swipeable full-screen gallery pager powered by Telephoto (`ZoomableAsyncImage`)
+ * for automatic bitmap sub-sampling, fling panning, double-tap & quick zoom,
+ * and smooth placeholder-to-original transitions.
  */
 @Composable
 fun ZoomableGalleryPager(
@@ -43,38 +43,56 @@ fun ZoomableGalleryPager(
 ) {
     if (images.isEmpty()) return
 
+    val context = LocalContext.current
     val pagerState =
         rememberPagerState(
             initialPage = initialPage.coerceIn(0, images.lastIndex),
             pageCount = { images.size },
         )
-
-    var isZoomed by remember { mutableStateOf(false) }
+    var isCurrentPageZoomed by remember { mutableStateOf(false) }
 
     LaunchedEffect(pagerState.currentPage) {
+        isCurrentPageZoomed = false
         onPageChanged(pagerState.currentPage)
     }
 
     Box(modifier = modifier) {
         HorizontalPager(
             state = pagerState,
-            userScrollEnabled = !isZoomed,
+            userScrollEnabled = !isCurrentPageZoomed,
             modifier = Modifier.fillMaxSize(),
         ) { page ->
             val asset = images[page]
-            ZoomableImage(
-                url = asset.preferredDetailUrl,
+            val zoomableState = rememberZoomableImageState()
+            val zoomFraction = zoomableState.zoomableState.zoomFraction
+
+            LaunchedEffect(zoomFraction, pagerState.currentPage) {
+                if (page == pagerState.currentPage) {
+                    isCurrentPageZoomed = (zoomFraction ?: 0f) > 0.01f
+                }
+            }
+
+            val model =
+                remember(asset.url, asset.preferredGridUrl) {
+                    ImageRequest
+                        .Builder(context)
+                        .data(asset.preferredDetailUrl.ifBlank { asset.url })
+                        .placeholderMemoryCacheKey(asset.preferredGridUrl)
+                        .crossfade(true)
+                        .build()
+                }
+
+            ZoomableAsyncImage(
+                model = model,
+                state = zoomableState,
                 contentDescription = asset.alt.ifBlank { "Photo ${page + 1}" },
-                onZoomChanged = { zoomed ->
-                    if (page == pagerState.currentPage) {
-                        isZoomed = zoomed
-                    }
-                },
+                contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize(),
             )
         }
 
         if (images.size > 1) {
+            val dotCount = images.size.coerceAtMost(10)
             Row(
                 modifier =
                     Modifier
@@ -87,8 +105,8 @@ fun ZoomableGalleryPager(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                repeat(images.size.coerceAtMost(10)) { index ->
-                    val selected = pagerState.currentPage % images.size.coerceAtMost(10) == index
+                repeat(dotCount) { index ->
+                    val selected = pagerState.currentPage % dotCount == index
                     Box(
                         modifier =
                             Modifier
@@ -105,63 +123,5 @@ fun ZoomableGalleryPager(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ZoomableImage(
-    url: String,
-    contentDescription: String,
-    onZoomChanged: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var scale by remember(url) { mutableFloatStateOf(1f) }
-    var offset by remember(url) { mutableStateOf(Offset.Zero) }
-
-    Box(
-        modifier =
-            modifier
-                .pointerInput(url) {
-                    detectTapGestures(
-                        onDoubleTap = {
-                            if (scale > 1.05f) {
-                                scale = 1f
-                                offset = Offset.Zero
-                                onZoomChanged(false)
-                            } else {
-                                scale = 2.5f
-                                onZoomChanged(true)
-                            }
-                        },
-                    )
-                }.pointerInput(url) {
-                    detectTransformGestures { _, pan, zoom, _ ->
-                        val newScale = (scale * zoom).coerceIn(1f, 4f)
-                        scale = newScale
-                        offset =
-                            if (newScale > 1.05f) {
-                                offset + pan
-                            } else {
-                                Offset.Zero
-                            }
-                        onZoomChanged(newScale > 1.05f)
-                    }
-                },
-        contentAlignment = Alignment.Center,
-    ) {
-        AsyncImage(
-            model = url,
-            contentDescription = contentDescription,
-            contentScale = ContentScale.Fit,
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .graphicsLayer(
-                        scaleX = scale,
-                        scaleY = scale,
-                        translationX = offset.x,
-                        translationY = offset.y,
-                    ),
-        )
     }
 }

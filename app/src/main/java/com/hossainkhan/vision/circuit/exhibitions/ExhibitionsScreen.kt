@@ -68,6 +68,11 @@ import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.serialization.CircuitSerializable
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.blur.materials.HazeMaterials
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -358,6 +363,7 @@ private fun FeaturedExhibitionCard(
         } else {
             Modifier.aspectRatio(0.92f)
         }
+    val heroHazeState = rememberHazeState()
 
     Box(
         modifier =
@@ -367,26 +373,33 @@ private fun FeaturedExhibitionCard(
                 .clip(RoundedCornerShape(24.dp))
                 .clickable(onClick = onEnter),
     ) {
-        AdaptiveImage(
-            url = item.featuredImage?.preferredDetailUrl,
-            contentDescription = item.title,
-            modifier = Modifier.fillMaxSize(),
-        )
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colorStops =
-                                arrayOf(
-                                    0.0f to Color.Transparent,
-                                    0.45f to MaterialTheme.colorScheme.scrim.copy(alpha = 0.25f),
-                                    1.0f to MaterialTheme.colorScheme.scrim.copy(alpha = 0.88f),
-                                ),
+                    .hazeSource(heroHazeState),
+        ) {
+            AdaptiveImage(
+                url = item.featuredImage?.preferredDetailUrl,
+                contentDescription = item.title,
+                modifier = Modifier.fillMaxSize(),
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colorStops =
+                                    arrayOf(
+                                        0.0f to Color.Transparent,
+                                        0.45f to MaterialTheme.colorScheme.scrim.copy(alpha = 0.25f),
+                                        1.0f to MaterialTheme.colorScheme.scrim.copy(alpha = 0.88f),
+                                    ),
+                            ),
                         ),
-                    ),
-        )
+            )
+        }
         Column(
             modifier =
                 Modifier
@@ -405,9 +418,10 @@ private fun FeaturedExhibitionCard(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier =
                     Modifier
-                        .background(
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.78f),
-                            shape = CircleShape,
+                        .clip(CircleShape)
+                        .hazeBlur(
+                            input = HazeInput.Sources(heroHazeState),
+                            style = HazeMaterials.ultraThin(),
                         ).padding(horizontal = 10.dp, vertical = 4.dp),
             )
             Text(

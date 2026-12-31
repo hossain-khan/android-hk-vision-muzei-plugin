@@ -56,6 +56,11 @@ import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuit.serialization.CircuitSerializable
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.blur.materials.HazeMaterials
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -210,18 +215,112 @@ fun PhotoDetailPane(
     val images = remember(item) { item.allImages }
     var activePage by remember(item.id) { mutableIntStateOf(0) }
     val activeImage = images.getOrNull(activePage) ?: item.featuredImage
+    val topBarHazeState = rememberHazeState()
 
-    Column(
+    Box(
         modifier =
             modifier
-                .background(MaterialTheme.colorScheme.background)
-                .verticalScroll(rememberScrollState()),
+                .background(MaterialTheme.colorScheme.background),
     ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .hazeSource(topBarHazeState)
+                    .verticalScroll(rememberScrollState()),
+        ) {
+            Spacer(modifier = Modifier.height(64.dp))
+
+            if (images.isNotEmpty()) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(4f / 3f)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+                ) {
+                    ZoomableGalleryPager(
+                        images = images,
+                        onPageChanged = { activePage = it },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shape = RoundedCornerShape(24.dp),
+                        ).clip(RoundedCornerShape(24.dp))
+                        .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val heading =
+                        buildString {
+                            append(item.title)
+                            item.year?.let { append(", $it") }
+                        }
+                    Text(
+                        text = heading,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    item.date?.take(10)?.takeIf { it.isNotBlank() }?.let { date ->
+                        Text(
+                            text = "Captured $date",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                (activeImage?.exif?.takeUnless { it.isEmpty } ?: item.displayExif)?.let { exif ->
+                    ExifBadgeRow(exif = exif)
+                }
+
+                ColorPaletteStrip(imageUrl = activeImage?.preferredGridUrl)
+
+                item.quote?.let { quote ->
+                    QuoteCard(quote = quote)
+                }
+
+                if (item.bodyMarkdownClean.isNotBlank()) {
+                    val galleryUrls =
+                        remember(images) {
+                            images
+                                .flatMap { listOfNotNull(it.url.takeIf(String::isNotBlank), it.path.takeIf(String::isNotBlank)) }
+                                .toSet()
+                        }
+                    MarkdownReader(
+                        markdown = item.bodyMarkdownClean,
+                        ignoredImageUrls = galleryUrls,
+                    )
+                } else if (item.excerpt.isNotBlank()) {
+                    Text(
+                        text = item.excerpt,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .align(Alignment.TopCenter)
+                    .hazeBlur(
+                        input = HazeInput.Sources(topBarHazeState),
+                        style = HazeMaterials.thin(),
+                    ).padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
@@ -269,85 +368,5 @@ fun PhotoDetailPane(
                 )
             }
         }
-
-        if (images.isNotEmpty()) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(4f / 3f)
-                        .background(MaterialTheme.colorScheme.surfaceContainerLowest),
-            ) {
-                ZoomableGalleryPager(
-                    images = images,
-                    onPageChanged = { activePage = it },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }
-
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = RoundedCornerShape(24.dp),
-                    ).clip(RoundedCornerShape(24.dp))
-                    .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                val heading =
-                    buildString {
-                        append(item.title)
-                        item.year?.let { append(", $it") }
-                    }
-                Text(
-                    text = heading,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                item.date?.take(10)?.takeIf { it.isNotBlank() }?.let { date ->
-                    Text(
-                        text = "Captured $date",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            (activeImage?.exif?.takeUnless { it.isEmpty } ?: item.displayExif)?.let { exif ->
-                ExifBadgeRow(exif = exif)
-            }
-
-            ColorPaletteStrip(imageUrl = activeImage?.preferredGridUrl)
-
-            item.quote?.let { quote ->
-                QuoteCard(quote = quote)
-            }
-
-            if (item.bodyMarkdownClean.isNotBlank()) {
-                val galleryUrls =
-                    remember(images) {
-                        images
-                            .flatMap { listOfNotNull(it.url.takeIf(String::isNotBlank), it.path.takeIf(String::isNotBlank)) }
-                            .toSet()
-                    }
-                MarkdownReader(
-                    markdown = item.bodyMarkdownClean,
-                    ignoredImageUrls = galleryUrls,
-                )
-            } else if (item.excerpt.isNotBlank()) {
-                Text(
-                    text = item.excerpt,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
     }
 }
