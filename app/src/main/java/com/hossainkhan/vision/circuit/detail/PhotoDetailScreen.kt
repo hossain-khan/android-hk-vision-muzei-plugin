@@ -296,9 +296,12 @@ fun PhotoDetailPane(
                                 .flatMap { listOfNotNull(it.url.takeIf(String::isNotBlank), it.path.takeIf(String::isNotBlank)) }
                                 .toSet()
                         }
+                    // Avoid repeating titles that API markdown bodies emit right below the hero image
+                    // (e.g. `## The Cactus Pot 🏖️`), since it is already in the top bar and card header.
                     MarkdownReader(
                         markdown = item.bodyMarkdownClean,
                         ignoredImageUrls = galleryUrls,
+                        duplicateTitle = item.title,
                     )
                 } else if (item.excerpt.isNotBlank()) {
                     Text(

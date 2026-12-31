@@ -71,6 +71,50 @@ class VisionDtoMapperTest {
     }
 
     @Test
+    fun `allImages deduplicates resized featured image against raw image entry`() {
+        // Real payload shape from project:the-cactus-pot
+        val featuredUrl =
+            "https://vision.hossainkhan.com/images/front-page/" +
+                "PXL_20251015_181046619.NIGHT-the-cactus-pot-1600x1200.jpg"
+        val rawUrl =
+            "https://vision.hossainkhan.com/images/front-page/" +
+                "PXL_20251015_181046619.NIGHT-the-cactus-pot.jpg"
+        val webp800 =
+            "https://vision.hossainkhan.com/images/webp/front-page/" +
+                "PXL_20251015_181046619.NIGHT-the-cactus-pot-1600x1200-800w.webp"
+
+        val dto =
+            ContentItemDto(
+                id = "project:the-cactus-pot",
+                type = "project",
+                slug = "the-cactus-pot",
+                title = "The Cactus Pot 🏖️",
+                url = "https://vision.hossainkhan.com/project/the-cactus-pot",
+                path = "/project/the-cactus-pot",
+                featuredImage =
+                    ImageAssetDto(
+                        url = featuredUrl,
+                        path = "/images/front-page/PXL_20251015_181046619.NIGHT-the-cactus-pot-1600x1200.jpg",
+                        width = 1600,
+                        height = 1205,
+                        variants = ImageVariantsDto(webp800 = webp800),
+                    ),
+                images =
+                    listOf(
+                        ImageAssetDto(
+                            url = rawUrl,
+                            path = "/images/front-page/PXL_20251015_181046619.NIGHT-the-cactus-pot.jpg",
+                        ),
+                    ),
+            )
+
+        val domain = dto.toDomain()
+
+        assertThat(domain.allImages).hasSize(1)
+        assertThat(domain.allImages.first().preferredGridUrl).isEqualTo(webp800)
+    }
+
+    @Test
     fun `falls back to url when webp variants are missing and clamps aspect ratio`() {
         val image =
             ImageAssetDto(

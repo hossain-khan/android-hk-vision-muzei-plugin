@@ -1,6 +1,7 @@
 package com.hossainkhan.vision.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.hossainkhan.vision.data.model.ImageAsset
+import com.hossainkhan.vision.ui.theme.GalleryIvory
 import me.saket.telephoto.zoomable.coil3.ZoomableAsyncImage
 import me.saket.telephoto.zoomable.rememberZoomableImageState
 
@@ -93,13 +95,20 @@ fun ZoomableGalleryPager(
 
         if (images.size > 1) {
             val dotCount = images.size.coerceAtMost(10)
+            // Use a higher-opacity dark scrim pill with a light border and fixed light inactive dots
+            // so the indicator stays legible over busy/dark photography in both light and dark themes.
+            // (`onSurface` would turn near-black in light mode and disappear against `scrim`.)
             Row(
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 16.dp)
                         .background(
-                            color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f),
+                            color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.62f),
+                            shape = CircleShape,
+                        ).border(
+                            width = 0.5.dp,
+                            color = GalleryIvory.copy(alpha = 0.22f),
                             shape = CircleShape,
                         ).padding(horizontal = 10.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -116,7 +125,7 @@ fun ZoomableGalleryPager(
                                     if (selected) {
                                         MaterialTheme.colorScheme.primary
                                     } else {
-                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+                                        GalleryIvory.copy(alpha = 0.65f)
                                     },
                                 ),
                     )

@@ -93,6 +93,42 @@ data class Gallery(
     val images: List<ImageAsset>,
 )
 
+private const val VISION_SITE_ORIGIN = "https://vision.hossainkhan.com"
+private val RESIZED_IMAGE_SUFFIX_REGEX = Regex("""-\d+x\d+(?=\.[a-zA-Z0-9]+$)""")
+
+/**
+ * Resolves relative image paths returned in API markdown bodies against [VISION_SITE_ORIGIN].
+ *
+ * Example:
+ * `"/images/front-page/PXL_20251015_181046619.NIGHT-the-cactus-pot.jpg"`
+ * -> `"https://vision.hossainkhan.com/images/front-page/PXL_20251015_181046619.NIGHT-the-cactus-pot.jpg"`
+ */
+internal fun resolveVisionImageUrl(rawUrl: String): String {
+    val trimmed = rawUrl.trim()
+    return when {
+        trimmed.startsWith("http://") || trimmed.startsWith("https://") -> trimmed
+        trimmed.startsWith("/") -> "$VISION_SITE_ORIGIN$trimmed"
+        else -> "$VISION_SITE_ORIGIN/$trimmed"
+    }
+}
+
+/**
+ * Strips resized dimension suffixes (e.g. `-1600x1200.jpg` -> `.jpg`) and resolves relative paths
+ * so resized featured images deduplicate against their un-resized counterparts in `images` or
+ * markdown bodies.
+ *
+ * Real API example (`project:the-cactus-pot`):
+ * - `featured_image.url`:
+ *   `"https://vision.hossainkhan.com/images/front-page/PXL_20251015_181046619.NIGHT-the-cactus-pot-1600x1200.jpg"`
+ * - `images[0].url`:
+ *   `"https://vision.hossainkhan.com/images/front-page/PXL_20251015_181046619.NIGHT-the-cactus-pot.jpg"`
+ *
+ * Without stripping `-1600x1200`, `distinctBy { it.url }` keeps both URLs, producing two identical
+ * pager slides and mismatched `ColorPaletteStrip` swatches (because `featured_image` prefers its
+ * `webp_800` variant while `images[0]` loads the full-res JPG).
+ */
+internal fun normalizeImageDedupKey(rawUrl: String): String = resolveVisionImageUrl(rawUrl).replace(RESIZED_IMAGE_SUFFIX_REGEX, "")
+
 @Immutable
 data class ContentItem(
     val id: String,
@@ -114,14 +150,22 @@ data class ContentItem(
     val galleries: List<Gallery> = emptyList(),
     val images: List<ImageAsset> = emptyList(),
 ) {
-    /** Ordered unique list of images combining featured, galleries, and inline images. */
+    /**
+     * Ordered unique list of images combining featured, galleries, and inline images.
+     *
+     * Deduplicates via [normalizeImageDedupKey] instead of raw `url` because the Vision API can
+     * return a resized `-WxH` URL on `featured_image` alongside the original URL in `images`
+     * (for example, `project:the-cactus-pot` returns `...-1600x1200.jpg` with WebP variants in
+     * `featured_image` and `....jpg` without variants in `images`). Keeping `featuredImage` first
+     * ensures the retained entry carries WebP variants and known dimensions.
+     */
     val allImages: List<ImageAsset>
         get() =
             buildList {
                 featuredImage?.let { add(it) }
                 galleries.forEach { gallery -> addAll(gallery.images) }
                 addAll(images)
-            }.distinctBy { it.url }
+            }.distinctBy { normalizeImageDedupKey(it.url) }
 
     val displayExif: ExifInfo?
         get() = exif?.takeUnless { it.isEmpty } ?: featuredImage?.exif?.takeUnless { it.isEmpty }
