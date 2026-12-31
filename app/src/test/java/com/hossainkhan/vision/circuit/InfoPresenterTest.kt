@@ -31,7 +31,7 @@ class InfoPresenterTest {
                         SiteInfo(
                             title = "H.K. Vision",
                             url = "https://vision.hossainkhan.com",
-                            tagline = "Photography archive",
+                            tagline = "Vision though H.K.'s \uD83D\uDC41\uFE0F",
                             socials =
                                 listOf(
                                     SocialLink("facebook", "https://facebook.com/test"),
@@ -49,6 +49,7 @@ class InfoPresenterTest {
             presenter.test {
                 val state = expectMostRecentItem()
                 assertThat(state.siteInfo?.title).isEqualTo("H.K. Vision")
+                assertThat(state.siteInfo?.tagline).isEqualTo("Vision through H.K.'s \uD83D\uDC41\uFE0F")
                 assertThat(state.pages.map { it.slug }).containsExactly("about")
                 assertThat(state.siteInfo?.socials?.map { it.name })
                     .containsExactly("facebook", "instagram", "google-play")
