@@ -34,4 +34,24 @@ class ColorPaletteUtilsTest {
         assertThat(result).containsExactly(c1, c2, c3, c1, c2, c3, c1, c2, c3).inOrder()
         assertThat(buildMeshColors(emptyList(), vertexCount = 9)).isEmpty()
     }
+
+    @Test
+    fun `buildMeshColors shuffles deterministically with seed and keeps all swatches`() {
+        val colors =
+            listOf(
+                Color(0xFF98D0F8),
+                Color(0xFF906058),
+                Color(0xFF484048),
+                Color(0xFF8898B8),
+                Color(0xFF603028),
+            )
+
+        val seededA1 = buildMeshColors(colors, vertexCount = 9, seed = 42)
+        val seededA2 = buildMeshColors(colors, vertexCount = 9, seed = 42)
+        val seededB = buildMeshColors(colors, vertexCount = 9, seed = 99)
+
+        assertThat(seededA1).isEqualTo(seededA2)
+        assertThat(seededA1).isNotEqualTo(seededB)
+        assertThat(seededA1.toSet()).containsAtLeastElementsIn(colors)
+    }
 }

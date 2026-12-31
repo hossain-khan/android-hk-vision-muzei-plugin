@@ -71,6 +71,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import kotlin.random.Random
 
 private val SheetTopShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 
@@ -106,13 +107,18 @@ private fun contrastRatio(
 /**
  * Expands any non-empty palette list to [vertexCount] entries by cycling through the extracted
  * swatches so a 2x2 (9-vertex) mesh gradient is always populated even for monochromatic photos.
+ *
+ * When [seed] is non-null, swatches are deterministically shuffled before cycling so reopening the
+ * sheet can vary the mesh layout while keeping every extracted swatch represented.
  */
 internal fun buildMeshColors(
     colors: List<Color>,
     vertexCount: Int = 9,
+    seed: Int? = null,
 ): List<Color> {
     if (colors.isEmpty() || vertexCount <= 0) return emptyList()
-    return List(vertexCount) { index -> colors[index % colors.size] }
+    val ordered = if (seed != null) colors.shuffled(Random(seed)) else colors
+    return List(vertexCount) { index -> ordered[index % ordered.size] }
 }
 
 /**
@@ -238,11 +244,18 @@ private fun ColorPaletteBottomSheet(
     val scope = rememberCoroutineScope()
     val meshHazeState = rememberHazeState()
 
-    val meshColors = remember(swatches) { buildMeshColors(swatches.map { it.color }, vertexCount = 9) }
+    // Pick a fresh seed each time the sheet enters composition (reopens) so the mesh layout varies,
+    // while staying stable during recompositions while the sheet remains open.
+    val meshSeed = remember { Random.nextInt() }
+    val driftDirection = remember(meshSeed) { if (meshSeed % 2 == 0) 1f else -1f }
+    val meshColors =
+        remember(swatches, meshSeed) {
+            buildMeshColors(swatches.map { it.color }, vertexCount = 9, seed = meshSeed)
+        }
     val infiniteTransition = rememberInfiniteTransition(label = "paletteMeshDrift")
     val drift by infiniteTransition.animateFloat(
-        initialValue = -0.07f,
-        targetValue = 0.07f,
+        initialValue = -0.07f * driftDirection,
+        targetValue = 0.07f * driftDirection,
         animationSpec =
             infiniteRepeatable(
                 animation = tween(durationMillis = 4500, easing = EaseInOutSine),
