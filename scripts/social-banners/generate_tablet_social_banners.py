@@ -140,11 +140,11 @@ def build_social_banner_html(
     <div class="left">
       <div class="brand-row">
         <img class="app-icon" src="{icon_uri}" alt="H.K. Vision icon" />
-        <div class="eyebrow"><span class="eyebrow-dot"></span>PHOTOGRAPHY • ANDROID</div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>PHOTOGRAPHY • ANDROID • EDGE API</div>
       </div>
       <h1 class="title">H.K. Vision</h1>
       <p class="tagline">A living gallery for photography.</p>
-      <p class="subtitle">Curated exhibitions, EXIF stories, color palettes, and visual essays - crafted with Material 3 Expressive and Muzei Live Wallpaper.</p>
+      <p class="subtitle">Curated exhibitions, EXIF stories, palettes, and essays - powered by a Cloudflare Workers API, Material 3 Expressive, and Muzei.</p>
       <div class="pills">{pills_html}</div>
       <div class="footer">vision.hossainkhan.com<span class="sep">•</span>Available on Google Play</div>
     </div>
