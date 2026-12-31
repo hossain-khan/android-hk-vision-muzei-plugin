@@ -275,7 +275,7 @@ fun PhotoDetailPane(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .aspectRatio(1.1f)
+                        .aspectRatio(4f / 3f)
                         .background(MaterialTheme.colorScheme.surfaceContainerLowest),
             ) {
                 ZoomableGalleryPager(
@@ -329,7 +329,16 @@ fun PhotoDetailPane(
             }
 
             if (item.bodyMarkdownClean.isNotBlank()) {
-                MarkdownReader(markdown = item.bodyMarkdownClean)
+                val galleryUrls =
+                    remember(images) {
+                        images
+                            .flatMap { listOfNotNull(it.url.takeIf(String::isNotBlank), it.path.takeIf(String::isNotBlank)) }
+                            .toSet()
+                    }
+                MarkdownReader(
+                    markdown = item.bodyMarkdownClean,
+                    ignoredImageUrls = galleryUrls,
+                )
             } else if (item.excerpt.isNotBlank()) {
                 Text(
                     text = item.excerpt,

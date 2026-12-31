@@ -2,8 +2,11 @@ package com.hossainkhan.vision.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,22 +32,23 @@ fun QuoteCard(
         modifier =
             modifier
                 .fillMaxWidth()
+                .height(IntrinsicSize.Min)
                 .background(
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     shape = RoundedCornerShape(14.dp),
                 ).padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(
+        Box(
             modifier =
                 Modifier
                     .width(3.dp)
-                    .height(48.dp)
+                    .fillMaxHeight()
                     .background(
                         color = MaterialTheme.colorScheme.primary,
                         shape = RoundedCornerShape(2.dp),
                     ),
-        ) {}
+        )
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = "“${quote.text.ifBlank { quote.raw }}”",

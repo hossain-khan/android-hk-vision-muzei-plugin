@@ -281,7 +281,13 @@ fun GalleryContent(
                 OutlinedTextField(
                     value = state.filter.query,
                     onValueChange = { state.eventSink(GalleryScreen.Event.UpdateQuery(it)) },
-                    placeholder = { Text("Search titles, cameras, notes…") },
+                    placeholder = {
+                        Text(
+                            text = "Search photos, cameras…",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(R.drawable.ic_search),

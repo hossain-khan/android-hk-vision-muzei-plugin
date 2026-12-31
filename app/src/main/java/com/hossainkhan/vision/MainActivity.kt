@@ -1,20 +1,32 @@
 package com.hossainkhan.vision
 
 import android.app.Activity
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import com.hossainkhan.vision.circuit.exhibitions.ExhibitionsScreen
 import com.hossainkhan.vision.circuit.gallery.GalleryScreen
@@ -71,6 +83,16 @@ class MainActivity(
                     ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 }
 
+            LaunchedEffect(darkTheme) {
+                val barStyle =
+                    if (darkTheme) {
+                        SystemBarStyle.dark(Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    }
+                enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+            }
+
             HkVisionAppTheme(darkTheme = darkTheme) {
                 CircuitCompositionLocals(circuit) {
                     val navStack = rememberSaveableNavStack(root = ExhibitionsScreen)
@@ -102,18 +124,35 @@ class MainActivity(
                                         }
                                     },
                                 ) {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .fillMaxSize()
+                                                .background(MaterialTheme.colorScheme.background)
+                                                .windowInsetsPadding(WindowInsets.statusBars),
+                                    ) {
+                                        NavigableCircuitContent(
+                                            navigator = navigator,
+                                            navStack = navStack,
+                                            decoratorFactory = remember { GestureNavigationDecorationFactory() },
+                                        )
+                                    }
+                                }
+                            } else {
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            .fillMaxSize()
+                                            .background(MaterialTheme.colorScheme.background)
+                                            .windowInsetsPadding(WindowInsets.statusBars)
+                                            .windowInsetsPadding(WindowInsets.navigationBars),
+                                ) {
                                     NavigableCircuitContent(
                                         navigator = navigator,
                                         navStack = navStack,
                                         decoratorFactory = remember { GestureNavigationDecorationFactory() },
                                     )
                                 }
-                            } else {
-                                NavigableCircuitContent(
-                                    navigator = navigator,
-                                    navStack = navStack,
-                                    decoratorFactory = remember { GestureNavigationDecorationFactory() },
-                                )
                             }
                         }
                     }
