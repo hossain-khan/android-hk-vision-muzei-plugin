@@ -1,7 +1,13 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="project-resources/gh-banner/readme-banner-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="project-resources/gh-banner/readme-banner-light.png">
+  <img alt="H.K. Vision — Adaptive Material 3 Expressive photography showcase & Muzei plugin" src="project-resources/gh-banner/readme-banner-dark.png" width="100%">
+</picture>
+
 [![Android CI](https://github.com/hossain-khan/android-hk-vision-muzei-plugin/actions/workflows/android.yml/badge.svg)](https://github.com/hossain-khan/android-hk-vision-muzei-plugin/actions/workflows/android.yml) [![CodeFactor](https://www.codefactor.io/repository/github/hossain-khan/android-hk-vision-muzei-plugin/badge)](https://www.codefactor.io/repository/github/hossain-khan/android-hk-vision-muzei-plugin) [![Muzei.co](https://img.shields.io/badge/muzei.co-API%203.4%2B-blue)](https://api.muzei.co/)
 
-# HK Vision - Muzei Plugin
-Muzei wallpaper source plugin for [vision.hossainkhan.com](https://vision.hossainkhan.com/) site.
+# H.K. Vision (v2.0.0)
+Adaptive **Material 3 Expressive** photography showcase & exhibition app for [vision.hossainkhan.com](https://vision.hossainkhan.com/), with full backward compatibility as a **Muzei Live Wallpaper** source plugin.
 
 ## Background
 I wrote a quick article behind creating this plugin. [Read more about it at Medium.com](https://medium.com/@hossainkhan/hackathon-creating-the-simplest-muzei-wallpaper-plugin-for-android-9d080dbb4bf)

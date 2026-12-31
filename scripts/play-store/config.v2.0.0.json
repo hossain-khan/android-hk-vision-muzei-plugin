@@ -1,0 +1,225 @@
+{
+  "version": "v2.0.0",
+  "app_name": "H.K. Vision",
+  "app_icon": "project-resources/google-play/ic_launcher-playstore.png",
+  "output_dir": "project-resources/google-play/generated/v2.0.0",
+  "brand": {
+    "accent": "#D67A44",
+    "font_family": "Inter",
+    "font_woff2": "",
+    "google_fonts_css": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap",
+    "enable_grain": true
+  },
+  "themes": {
+    "dark": {
+      "bg": "#141311",
+      "bg_accent": "radial-gradient(circle at 82% 20%, rgba(214, 122, 68, 0.20), transparent 55%)",
+      "ink": "#F3ECE1",
+      "ink_sub": "rgba(243, 236, 225, 0.78)",
+      "eyebrow_bg": "rgba(214, 122, 68, 0.18)",
+      "eyebrow_ink": "#F0A070",
+      "eyebrow_border": "rgba(214, 122, 68, 0.38)",
+      "grain_opacity": "0.045",
+      "bezel_shadow": "0 40px 90px rgba(0, 0, 0, 0.62), 0 12px 28px rgba(0, 0, 0, 0.44)"
+    },
+    "light": {
+      "bg": "#FAF6F0",
+      "bg_accent": "radial-gradient(circle at 85% 12%, rgba(214, 122, 68, 0.10), transparent 48%)",
+      "ink": "#1C1916",
+      "ink_sub": "rgba(28, 25, 22, 0.74)",
+      "eyebrow_bg": "rgba(214, 122, 68, 0.12)",
+      "eyebrow_ink": "#9C4B1F",
+      "eyebrow_border": "rgba(214, 122, 68, 0.30)",
+      "grain_opacity": "0.032",
+      "bezel_shadow": "0 36px 80px rgba(28, 25, 22, 0.22), 0 10px 24px rgba(28, 25, 22, 0.12)"
+    },
+    "accent_1": {
+      "bg": "#DDD1BF",
+      "bg_accent": "radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.36), transparent 52%)",
+      "ink": "#1C1916",
+      "ink_sub": "rgba(28, 25, 22, 0.78)",
+      "eyebrow_bg": "rgba(28, 25, 22, 0.09)",
+      "eyebrow_ink": "#1C1916",
+      "eyebrow_border": "rgba(28, 25, 22, 0.18)",
+      "grain_opacity": "0.038",
+      "bezel_shadow": "0 36px 80px rgba(28, 25, 22, 0.26), 0 10px 24px rgba(28, 25, 22, 0.14)"
+    },
+    "accent_2": {
+      "bg": "#C7BFB3",
+      "bg_accent": "radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.30), transparent 50%)",
+      "ink": "#1C1916",
+      "ink_sub": "rgba(28, 25, 22, 0.78)",
+      "eyebrow_bg": "rgba(28, 25, 22, 0.09)",
+      "eyebrow_ink": "#1C1916",
+      "eyebrow_border": "rgba(28, 25, 22, 0.18)",
+      "grain_opacity": "0.038",
+      "bezel_shadow": "0 36px 80px rgba(28, 25, 22, 0.26), 0 10px 24px rgba(28, 25, 22, 0.14)"
+    },
+    "accent_3": {
+      "bg": "#D5B8A5",
+      "bg_accent": "radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.28), transparent 50%)",
+      "ink": "#1C1916",
+      "ink_sub": "rgba(28, 25, 22, 0.78)",
+      "eyebrow_bg": "rgba(28, 25, 22, 0.09)",
+      "eyebrow_ink": "#1C1916",
+      "eyebrow_border": "rgba(28, 25, 22, 0.18)",
+      "grain_opacity": "0.038",
+      "bezel_shadow": "0 36px 80px rgba(28, 25, 22, 0.26), 0 10px 24px rgba(28, 25, 22, 0.14)"
+    }
+  },
+  "crop": {
+    "phone": { "top": 0.048, "bottom": 0.022 },
+    "tablet": { "top": 0.034, "bottom": 0.024 },
+    "tablet_fullscreen": { "top": 0.0, "bottom": 0.0 }
+  },
+  "screenshots": {
+    "phone_home": "project-resources/screenshots/phone-2026.12.31-v2.0.0/01_exhibitions_home.png",
+    "phone_gallery": "project-resources/screenshots/phone-2026.12.31-v2.0.0/02_gallery_grid.png",
+    "phone_detail": "project-resources/screenshots/phone-2026.12.31-v2.0.0/03_photo_detail_lightbox.png",
+    "phone_journal": "project-resources/screenshots/phone-2026.12.31-v2.0.0/04_journal_feed.png",
+    "phone_essay": "project-resources/screenshots/phone-2026.12.31-v2.0.0/05_essay_reader.png",
+    "phone_info": "project-resources/screenshots/phone-2026.12.31-v2.0.0/06_info_muzei.png",
+    "tablet_home": "project-resources/screenshots/tablet-2026.12.31-v2.0.0/01_tablet_home.png",
+    "tablet_gallery_split": "project-resources/screenshots/tablet-2026.12.31-v2.0.0/02_tablet_gallery_split.png",
+    "tablet_journal_split": "project-resources/screenshots/tablet-2026.12.31-v2.0.0/03_tablet_journal_split.png",
+    "tablet_info": "project-resources/screenshots/tablet-2026.12.31-v2.0.0/04_tablet_info.png"
+  },
+  "phone_hero": {
+    "layout": "phone_panoramic",
+    "theme": "dark",
+    "eyebrow": "H.K. VISION • 2.0",
+    "headline": "A gallery in your pocket.",
+    "subtitle": "Explore curated photography exhibitions, EXIF stories, and visual essays.",
+    "right_eyebrow": "EXHIBITIONS & ARCHIVE",
+    "right_headline": "Browse, zoom, and collect.",
+    "right_subtitle": "Save favorites locally and rotate wallpapers with Muzei.",
+    "pills": ["EXHIBITIONS", "EXIF & PALETTE", "MUZEI PLUGIN"],
+    "primary_slot": "phone_home",
+    "secondary_slot": "phone_detail"
+  },
+  "phone_slides": [
+    {
+      "filename": "03_gallery_grid.png",
+      "theme": "light",
+      "eyebrow": "GALLERY & SEARCH",
+      "headline": "Filter by year or camera.",
+      "subtitle": "Responsive masonry grid with instant search and saved works.",
+      "slot": "phone_gallery"
+    },
+    {
+      "filename": "04_photo_lightbox.png",
+      "theme": "accent_1",
+      "eyebrow": "PHOTO LIGHTBOX",
+      "headline": "Zoom into every detail.",
+      "subtitle": "Extracted color palettes, EXIF metadata, and pull-quotes.",
+      "slot": "phone_detail"
+    },
+    {
+      "filename": "05_journal_essays.png",
+      "theme": "accent_2",
+      "eyebrow": "JOURNAL & ESSAYS",
+      "headline": "Stories behind the lens.",
+      "subtitle": "Long-form photo essays rendered cleanly in Material 3.",
+      "slot": "phone_essay"
+    },
+    {
+      "filename": "06_info_muzei.png",
+      "theme": "accent_3",
+      "eyebrow": "THEMES & MUZEI",
+      "headline": "Dark, light, and live.",
+      "subtitle": "Works seamlessly as a Muzei Live Wallpaper source plugin.",
+      "slot": "phone_info"
+    }
+  ],
+  "tablet_layouts": ["top_header", "side_by_side"],
+  "tablet_slides": [
+    {
+      "filename": "01_tablet_home.png",
+      "theme": "dark",
+      "eyebrow": "H.K. VISION • TABLET",
+      "headline": "Made for big screens.",
+      "subtitle": "Widescreen exhibition banner and navigation rail on Android tablets.",
+      "slot": "tablet_home",
+      "crop_mode": "tablet"
+    },
+    {
+      "filename": "02_tablet_gallery_split.png",
+      "theme": "light",
+      "eyebrow": "SPLIT-PANE GALLERY",
+      "headline": "Browse and inspect side by side.",
+      "subtitle": "Masonry grid paired with live Lightbox metadata and palette swatches.",
+      "slot": "tablet_gallery_split",
+      "crop_mode": "tablet"
+    },
+    {
+      "filename": "03_tablet_journal_split.png",
+      "theme": "accent_1",
+      "eyebrow": "SPLIT-PANE JOURNAL",
+      "headline": "Read essays without losing context.",
+      "subtitle": "Story feed alongside distraction-free Markdown reading.",
+      "slot": "tablet_journal_split",
+      "crop_mode": "tablet"
+    },
+    {
+      "filename": "04_tablet_info.png",
+      "theme": "accent_2",
+      "eyebrow": "APPEARANCE & MUZEI",
+      "headline": "Tailored controls, always centered.",
+      "subtitle": "Switch dark, light, or system theme and manage Muzei wallpapers.",
+      "slot": "tablet_info",
+      "crop_mode": "tablet"
+    }
+  ],
+  "feature_graphic_variants": [
+    {
+      "filename": "feature-graphic-single-tablet.png",
+      "layout": "single_tablet",
+      "eyebrow": "PHOTOGRAPHY • MUZEI",
+      "title": "H.K. Vision",
+      "subtitle": "Curated exhibitions, EXIF stories & live wallpapers.",
+      "pills": ["EXHIBITIONS", "TABLET", "MUZEI"],
+      "slot": "tablet_home",
+      "crop_mode": "tablet"
+    },
+    {
+      "filename": "feature-graphic-three-phone-fan.png",
+      "layout": "three_phone_fan",
+      "eyebrow": "PHOTOGRAPHY • MUZEI",
+      "title": "H.K. Vision",
+      "subtitle": "Curated exhibitions, EXIF stories & live wallpapers.",
+      "pills": ["EXHIBITIONS", "ESSAYS", "MUZEI"],
+      "slots": ["phone_gallery", "phone_home", "phone_detail"],
+      "crop_mode": "phone"
+    },
+    {
+      "filename": "feature-graphic-two-phone-staggered.png",
+      "layout": "two_phone_staggered",
+      "eyebrow": "PHOTOGRAPHY • MUZEI",
+      "title": "H.K. Vision",
+      "subtitle": "Curated exhibitions, EXIF stories & live wallpapers.",
+      "pills": ["EXHIBITIONS", "ESSAYS", "MUZEI"],
+      "slots": ["phone_home", "phone_detail"],
+      "crop_mode": "phone"
+    },
+    {
+      "filename": "feature-graphic-centered-spotlight.png",
+      "layout": "centered_spotlight",
+      "eyebrow": "PHOTOGRAPHY • MUZEI",
+      "title": "H.K. Vision",
+      "subtitle": "Curated exhibitions, EXIF stories & live wallpapers.",
+      "pills": ["EXHIBITIONS", "EXIF", "MUZEI"]
+    }
+  ],
+  "readme_banner": {
+    "output_path_dark": "project-resources/gh-banner/readme-banner-dark.png",
+    "output_path_light": "project-resources/gh-banner/readme-banner-light.png",
+    "eyebrow": "ANDROID • COMPOSE • MUZEI",
+    "title": "H.K. Vision",
+    "subtitle": "Adaptive Material 3 Expressive photography showcase & Muzei plugin.",
+    "pills": ["EXHIBITIONS", "ADAPTIVE", "OPEN SOURCE"],
+    "primary_slot": "tablet_home",
+    "secondary_slot": "tablet_gallery_split",
+    "phone_slot": "phone_home",
+    "tablet_crop_mode": "tablet"
+  }
+}

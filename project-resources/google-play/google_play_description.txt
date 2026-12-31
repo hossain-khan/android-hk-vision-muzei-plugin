@@ -1,0 +1,35 @@
+# Google Play Store Listing — H.K. Vision v2.0.0
+https://play.google.com/store/apps/details?id=com.hossainkhan.vision
+
+## App Title (26 / 30 chars)
+H.K. Vision: Photo Archive
+
+## Short Description (68 / 80 chars)
+Photography showcase, essays & optional Muzei live wallpaper plugin.
+
+## Full Description
+Step into H.K. Vision — a curated photography archive and exhibition app showcasing original work from vision.hossainkhan.com, built with Material 3 Expressive for Android phones, tablets, and foldables.
+
+Explore featured exhibitions, dive into the stories behind each frame, and keep your home screen fresh with seamless Muzei Live Wallpaper integration.
+
+HIGHLIGHTS
+• Exhibitions (Now Showing): Browse featured photography series, curated Virtual Rooms, and saved works in a warm, gallery-inspired experience.
+• Gallery & Smart Filters: Search titles and cameras across a responsive staggered masonry grid with instant filters for Year, Camera, Saved works, and Sort order.
+• Photo Detail & Lightbox: Pinch-to-zoom and swipe through multi-photo galleries alongside structured EXIF metadata (camera, lens, aperture, shutter speed, ISO), extracted color palette swatches, and editorial quotes.
+• Journal & Essays: Read long-form photography stories and site pages rendered natively in crisp typography with uncropped portrait and landscape imagery.
+• Adaptive for Big Screens: Navigation rail, widescreen banners, and split-pane reading/inspection views tailored for Android tablets and foldables.
+• Appearance & Offline Support: Choose Dark (default), Light, or System theme, bookmark favorites locally, and browse cached photos even when offline.
+
+MUZEI LIVE WALLPAPER PLUGIN
+Existing Muzei users continue to work seamlessly with no setup changes required! H.K. Vision remains a full Muzei 3.4+ artwork source plugin (with Android Files app browsing via DocumentsProvider). To rotate H.K. Vision photos as your wallpaper, install Muzei Live Wallpaper (https://play.google.com/store/apps/details?id=net.nurik.roman.muzei) and select H.K. Vision from the source picker — or launch it directly from the Info tab.
+
+OPEN SOURCE & LINKS
+• Website: https://vision.hossainkhan.com/
+• Source & Issue Tracker: https://github.com/hossain-khan/android-hk-vision-muzei-plugin
+
+## Release Notes — v2.0.0 (What's New)
+• Complete app overhaul: H.K. Vision is now a full photography showcase & exhibition app!
+• New adaptive Material 3 Expressive UI for phones, tablets, and foldables.
+• Browse featured Exhibitions, staggered Gallery with search & Year/Camera filters, Lightbox with EXIF & extracted color palettes, and Journal photo essays.
+• Dark, Light, and System theme selector plus local bookmarks & offline caching.
+• Full backward compatibility for existing Muzei Live Wallpaper users.
