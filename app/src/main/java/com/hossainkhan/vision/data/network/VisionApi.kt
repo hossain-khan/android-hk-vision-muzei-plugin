@@ -1,5 +1,6 @@
 package com.hossainkhan.vision.data.network
 
+import com.hossainkhan.vision.data.network.dto.HomeResponseDto
 import com.hossainkhan.vision.data.network.dto.ItemDetailResponseDto
 import com.hossainkhan.vision.data.network.dto.PaginatedItemsResponseDto
 import com.hossainkhan.vision.data.network.dto.SiteResponseDto
@@ -13,6 +14,9 @@ import retrofit2.http.Query
 interface VisionApi {
     @GET("api/v1/site")
     suspend fun getSite(): SiteResponseDto
+
+    @GET("api/v1/home")
+    suspend fun getHome(): HomeResponseDto
 
     @GET("api/v1/projects")
     suspend fun listProjects(

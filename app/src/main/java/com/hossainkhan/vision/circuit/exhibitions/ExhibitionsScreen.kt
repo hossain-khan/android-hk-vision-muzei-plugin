@@ -42,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -58,6 +59,8 @@ import com.hossainkhan.vision.circuit.gallery.GalleryScreen
 import com.hossainkhan.vision.circuit.journal.EssayReaderScreen
 import com.hossainkhan.vision.circuit.journal.JournalScreen
 import com.hossainkhan.vision.data.model.ContentItem
+import com.hossainkhan.vision.data.model.FeaturedExhibition
+import com.hossainkhan.vision.data.model.FocalPoint
 import com.hossainkhan.vision.data.preferences.UserPreferencesRepository
 import com.hossainkhan.vision.data.repository.VisionRepository
 import com.hossainkhan.vision.ui.components.AdaptiveImage
@@ -88,6 +91,9 @@ data object ExhibitionsScreen : Screen {
         val isRefreshing: Boolean,
         val errorMessage: String? = null,
         val featuredProject: ContentItem? = null,
+        val featuredEyebrow: String? = null,
+        val featuredCtaLabel: String? = null,
+        val featuredFocalPoint: FocalPoint? = null,
         val curatedProjects: List<ContentItem> = emptyList(),
         val recentPosts: List<ContentItem> = emptyList(),
         val savedItems: List<ContentItem> = emptyList(),
@@ -123,8 +129,11 @@ class ExhibitionsPresenter(
         var isLoading by remember { mutableStateOf(true) }
         var isRefreshing by remember { mutableStateOf(false) }
         var errorMessage by remember { mutableStateOf<String?>(null) }
-        var projects by remember { mutableStateOf<List<ContentItem>>(emptyList()) }
-        var posts by remember { mutableStateOf<List<ContentItem>>(emptyList()) }
+        var featuredExhibition by remember { mutableStateOf<FeaturedExhibition?>(null) }
+        var curatedProjects by remember { mutableStateOf<List<ContentItem>>(emptyList()) }
+        var recentPosts by remember { mutableStateOf<List<ContentItem>>(emptyList()) }
+        var allProjects by remember { mutableStateOf<List<ContentItem>>(emptyList()) }
+        var allPosts by remember { mutableStateOf<List<ContentItem>>(emptyList()) }
         val bookmarkedIds by preferences.bookmarkedIds.collectAsState(initial = emptySet())
 
         LaunchedEffect(refreshToken) {
@@ -132,33 +141,68 @@ class ExhibitionsPresenter(
             if (forceRefresh) isRefreshing = true else isLoading = true
             errorMessage = null
 
-            val projectsResult = repository.getProjects(forceRefresh = forceRefresh)
-            val postsResult = repository.getPosts(forceRefresh = forceRefresh)
+            val homeResult = repository.getHome(forceRefresh = forceRefresh)
+            val homeData = homeResult.getOrNull()
 
-            projectsResult
-                .onSuccess { projects = it }
-                .onFailure { errorMessage = it.message ?: "Unable to load exhibitions." }
-            postsResult.onSuccess { posts = it }
+            if (homeData?.featured != null) {
+                featuredExhibition = homeData.featured
+                curatedProjects = homeData.virtualRooms
+                recentPosts = homeData.recentPosts
+            } else {
+                // Fall back to /projects + /posts if /home is unavailable or returns no featured item.
+                val projectsResult = repository.getProjects(forceRefresh = forceRefresh)
+                val postsResult = repository.getPosts(forceRefresh = forceRefresh)
+
+                projectsResult
+                    .onSuccess { list ->
+                        allProjects = list
+                        featuredExhibition = list.firstOrNull()?.let { FeaturedExhibition(item = it) }
+                        curatedProjects = list.drop(1).take(12)
+                    }.onFailure {
+                        errorMessage = it.message ?: homeResult.exceptionOrNull()?.message ?: "Unable to load exhibitions."
+                    }
+                postsResult.onSuccess { list ->
+                    allPosts = list
+                    recentPosts = list.take(6)
+                }
+            }
 
             isLoading = false
             isRefreshing = false
         }
 
-        val featured = projects.firstOrNull()
-        val curated = projects.drop(1).take(12)
-        val recentStories = posts.take(6)
+        // Resolve full lists only when the user actually has bookmarks, keeping cold launches to 1 API call.
+        LaunchedEffect(bookmarkedIds.isNotEmpty(), refreshToken) {
+            if (bookmarkedIds.isNotEmpty()) {
+                val forceRefresh = refreshToken > 0
+                if (forceRefresh || allProjects.isEmpty()) {
+                    repository.getProjects(forceRefresh = forceRefresh).onSuccess { allProjects = it }
+                }
+                if (forceRefresh || allPosts.isEmpty()) {
+                    repository.getPosts(forceRefresh = forceRefresh).onSuccess { allPosts = it }
+                }
+            }
+        }
+
+        val currentFeatured = featuredExhibition
         val saved =
-            remember(projects, posts, bookmarkedIds) {
-                (projects + posts).filter { it.id in bookmarkedIds }
+            remember(allProjects, allPosts, currentFeatured, curatedProjects, recentPosts, bookmarkedIds) {
+                val pool =
+                    (allProjects + allPosts + listOfNotNull(currentFeatured?.item) + curatedProjects + recentPosts)
+                        .distinctBy { it.id }
+                pool.filter { it.id in bookmarkedIds }
             }
 
         return ExhibitionsScreen.State(
-            isLoading = isLoading && projects.isEmpty(),
+            isLoading = isLoading && currentFeatured == null && curatedProjects.isEmpty(),
             isRefreshing = isRefreshing,
-            errorMessage = if (projects.isEmpty()) errorMessage else null,
-            featuredProject = featured,
-            curatedProjects = curated,
-            recentPosts = recentStories,
+            errorMessage = if (currentFeatured == null && curatedProjects.isEmpty()) errorMessage else null,
+            featuredProject = currentFeatured?.item,
+            featuredEyebrow = currentFeatured?.eyebrow,
+            featuredCtaLabel = currentFeatured?.ctaLabel,
+            featuredFocalPoint = currentFeatured?.focalPoint,
+            curatedProjects = curatedProjects,
+            recentPosts = recentPosts,
             savedItems = saved,
         ) { event ->
             when (event) {
@@ -238,6 +282,9 @@ fun ExhibitionsContent(
                             item {
                                 FeaturedExhibitionCard(
                                     item = hero,
+                                    eyebrowOverride = state.featuredEyebrow,
+                                    ctaLabelOverride = state.featuredCtaLabel,
+                                    focalPoint = state.featuredFocalPoint,
                                     onEnter = { state.eventSink(ExhibitionsScreen.Event.OpenProject(hero.slug)) },
                                     modifier = Modifier.padding(horizontal = 20.dp),
                                 )
@@ -354,6 +401,9 @@ private fun FeaturedExhibitionCard(
     item: ContentItem,
     onEnter: () -> Unit,
     modifier: Modifier = Modifier,
+    eyebrowOverride: String? = null,
+    ctaLabelOverride: String? = null,
+    focalPoint: FocalPoint? = null,
 ) {
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val isWideScreen = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
@@ -364,6 +414,17 @@ private fun FeaturedExhibitionCard(
             Modifier.aspectRatio(0.92f)
         }
     val heroHazeState = rememberHazeState()
+    val imageAlignment =
+        remember(focalPoint) {
+            if (focalPoint != null) {
+                BiasAlignment(
+                    horizontalBias = (focalPoint.x * 2f - 1f).coerceIn(-1f, 1f),
+                    verticalBias = (focalPoint.y * 2f - 1f).coerceIn(-1f, 1f),
+                )
+            } else {
+                Alignment.Center
+            }
+        }
 
     Box(
         modifier =
@@ -382,6 +443,7 @@ private fun FeaturedExhibitionCard(
             AdaptiveImage(
                 url = item.featuredImage?.preferredDetailUrl,
                 contentDescription = item.title,
+                alignment = imageAlignment,
                 modifier = Modifier.fillMaxSize(),
             )
             Box(
@@ -408,10 +470,11 @@ private fun FeaturedExhibitionCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             val badge =
-                buildString {
-                    append("FEATURED EXHIBITION")
-                    item.year?.let { append(" • $it") }
-                }
+                eyebrowOverride?.takeIf { it.isNotBlank() }
+                    ?: buildString {
+                        append("FEATURED EXHIBITION")
+                        item.year?.let { append(" • $it") }
+                    }
             Text(
                 text = badge,
                 style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.sp),
@@ -450,7 +513,8 @@ private fun FeaturedExhibitionCard(
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
             ) {
-                Text(text = "Enter Exhibition →", fontWeight = FontWeight.SemiBold)
+                val ctaLabel = ctaLabelOverride?.takeIf { it.isNotBlank() } ?: "Enter Exhibition"
+                Text(text = "$ctaLabel →", fontWeight = FontWeight.SemiBold)
             }
         }
     }

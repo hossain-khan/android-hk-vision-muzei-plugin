@@ -24,6 +24,9 @@ class ExhibitionsPresenterTest {
                 val state = expectMostRecentItem()
                 assertThat(state.isLoading).isFalse()
                 assertThat(state.featuredProject?.slug).isEqualTo("crimson-carpet")
+                assertThat(state.featuredEyebrow).isEqualTo("FEATURED EXHIBITION • 2026")
+                assertThat(state.featuredCtaLabel).isEqualTo("Enter Exhibition")
+                assertThat(state.featuredFocalPoint?.y).isEqualTo(0.65f)
                 assertThat(state.curatedProjects.map { it.slug }).containsExactly("mountain-falls")
                 assertThat(state.recentPosts.map { it.slug }).containsExactly("exploring-small-town")
                 assertThat(state.savedItems.map { it.slug }).containsExactly("mountain-falls")
@@ -37,6 +40,26 @@ class ExhibitionsPresenterTest {
                 state.eventSink(ExhibitionsScreen.Event.OpenGallery)
                 assertThat(navigator.awaitResetRoot().newRoot).isEqualTo(GalleryScreen)
 
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `falls back to projects and posts when home endpoint fails`() =
+        runTest {
+            val navigator = FakeNavigator(ExhibitionsScreen)
+            val repo = FakeVisionRepository(homeShouldFail = true)
+            val prefs = FakeUserPreferencesRepository()
+            val presenter = ExhibitionsPresenter(navigator, repo, prefs)
+
+            presenter.test {
+                val state = expectMostRecentItem()
+                assertThat(state.isLoading).isFalse()
+                assertThat(state.errorMessage).isNull()
+                assertThat(state.featuredProject?.slug).isEqualTo("crimson-carpet")
+                assertThat(state.featuredEyebrow).isNull()
+                assertThat(state.curatedProjects.map { it.slug }).containsExactly("mountain-falls")
+                assertThat(state.recentPosts.map { it.slug }).containsExactly("exploring-small-town")
                 cancelAndIgnoreRemainingEvents()
             }
         }

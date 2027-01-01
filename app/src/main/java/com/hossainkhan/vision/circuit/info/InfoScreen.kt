@@ -122,7 +122,6 @@ class InfoPresenter(
             repository.getSiteInfo().onSuccess { info ->
                 siteInfo =
                     info.copy(
-                        tagline = info.tagline.replace("though H.K.'s", "through H.K.'s"),
                         socials = info.socials.filter { it.name.lowercase() in ALLOWED_SOCIAL_NAMES },
                     )
             }

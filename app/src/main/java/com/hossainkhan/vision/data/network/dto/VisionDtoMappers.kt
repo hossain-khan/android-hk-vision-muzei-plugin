@@ -3,7 +3,10 @@ package com.hossainkhan.vision.data.network.dto
 import com.hossainkhan.vision.data.model.ContentItem
 import com.hossainkhan.vision.data.model.ContentType
 import com.hossainkhan.vision.data.model.ExifInfo
+import com.hossainkhan.vision.data.model.FeaturedExhibition
+import com.hossainkhan.vision.data.model.FocalPoint
 import com.hossainkhan.vision.data.model.Gallery
+import com.hossainkhan.vision.data.model.HomeData
 import com.hossainkhan.vision.data.model.ImageAsset
 import com.hossainkhan.vision.data.model.NavigationItem
 import com.hossainkhan.vision.data.model.PaginatedResult
@@ -69,6 +72,7 @@ fun ContentItemDto.toDomain(): ContentItem =
         bodyHtml = bodyHtml,
         galleries = galleries.map { it.toDomain() },
         images = images.map { it.toDomain() },
+        isFeatured = isFeatured,
     )
 
 fun PaginationDto.toDomain(): PaginationInfo =
@@ -103,4 +107,28 @@ fun SiteResponseDto.toDomain(): SiteInfo =
                     pages = it.pages,
                 )
             },
+    )
+
+fun FocalPointDto.toDomain(): FocalPoint =
+    FocalPoint(
+        x = x.coerceIn(0f, 1f),
+        y = y.coerceIn(0f, 1f),
+    )
+
+fun FeaturedSectionDto.toDomain(): FeaturedExhibition? =
+    item?.let { featuredItem ->
+        FeaturedExhibition(
+            item = featuredItem.toDomain(),
+            mode = mode,
+            eyebrow = eyebrow?.takeIf { it.isNotBlank() },
+            ctaLabel = ctaLabel?.takeIf { it.isNotBlank() },
+            focalPoint = focalPoint?.toDomain(),
+        )
+    }
+
+fun HomeResponseDto.toDomain(): HomeData =
+    HomeData(
+        featured = featured?.toDomain(),
+        virtualRooms = virtualRooms.map { it.toDomain() },
+        recentPosts = recentPosts.map { it.toDomain() },
     )

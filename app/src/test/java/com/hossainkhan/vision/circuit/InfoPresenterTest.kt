@@ -31,7 +31,7 @@ class InfoPresenterTest {
                         SiteInfo(
                             title = "H.K. Vision",
                             url = "https://vision.hossainkhan.com",
-                            tagline = "Vision though H.K.'s \uD83D\uDC41\uFE0F",
+                            tagline = "Vision through H.K.'s \uD83D\uDC41\uFE0F",
                             socials =
                                 listOf(
                                     SocialLink("facebook", "https://facebook.com/test"),
