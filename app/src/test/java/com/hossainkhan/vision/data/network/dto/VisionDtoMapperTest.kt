@@ -130,6 +130,51 @@ class VisionDtoMapperTest {
     }
 
     @Test
+    fun `maps HomeResponseDto clamping focal point and filtering blank overrides`() {
+        val dto =
+            HomeResponseDto(
+                featured =
+                    FeaturedSectionDto(
+                        mode = "pinned",
+                        eyebrow = "  ",
+                        ctaLabel = "View Story",
+                        focalPoint = FocalPointDto(x = -0.2f, y = 1.4f),
+                        item =
+                            ContentItemDto(
+                                id = "project:take-the-windy-road",
+                                type = "project",
+                                slug = "take-the-windy-road",
+                                title = "Take the windy road",
+                                url = "https://vision.hossainkhan.com/project/take-the-windy-road",
+                                path = "/project/take-the-windy-road",
+                                isFeatured = true,
+                            ),
+                    ),
+                virtualRooms =
+                    listOf(
+                        ContentItemDto(
+                            id = "project:crimson-carpet",
+                            type = "project",
+                            slug = "crimson-carpet",
+                            title = "Crimson Carpet",
+                            url = "https://vision.hossainkhan.com/project/crimson-carpet",
+                            path = "/project/crimson-carpet",
+                        ),
+                    ),
+            )
+
+        val home = dto.toDomain()
+
+        assertThat(home.featured?.item?.slug).isEqualTo("take-the-windy-road")
+        assertThat(home.featured?.item?.isFeatured).isTrue()
+        assertThat(home.featured?.eyebrow).isNull()
+        assertThat(home.featured?.ctaLabel).isEqualTo("View Story")
+        assertThat(home.featured?.focalPoint?.x).isEqualTo(0f)
+        assertThat(home.featured?.focalPoint?.y).isEqualTo(1f)
+        assertThat(home.virtualRooms.map { it.slug }).containsExactly("crimson-carpet")
+    }
+
+    @Test
     fun `maps SiteResponseDto with counts and socials`() {
         val dto =
             SiteResponseDto(

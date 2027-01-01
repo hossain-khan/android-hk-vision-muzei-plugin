@@ -121,6 +121,7 @@ data class ContentItemDto(
     @SerialName("body_html") val bodyHtml: String = "",
     @SerialName("galleries") val galleries: List<GalleryDto> = emptyList(),
     @SerialName("images") val images: List<ImageAssetDto> = emptyList(),
+    @SerialName("is_featured") val isFeatured: Boolean = false,
 )
 
 @Serializable
@@ -133,4 +134,34 @@ data class PaginatedItemsResponseDto(
 @Serializable
 data class ItemDetailResponseDto(
     @SerialName("data") val data: ContentItemDto,
+)
+
+@Serializable
+data class FocalPointDto(
+    @SerialName("x") val x: Float,
+    @SerialName("y") val y: Float,
+)
+
+@Serializable
+data class HomeMetaDto(
+    @SerialName("schema_version") val schemaVersion: String = "",
+    @SerialName("api_version") val apiVersion: String = "",
+    @SerialName("generated_at") val generatedAt: String = "",
+)
+
+@Serializable
+data class FeaturedSectionDto(
+    @SerialName("mode") val mode: String = "newest",
+    @SerialName("eyebrow") val eyebrow: String? = null,
+    @SerialName("cta_label") val ctaLabel: String? = null,
+    @SerialName("focal_point") val focalPoint: FocalPointDto? = null,
+    @SerialName("item") val item: ContentItemDto? = null,
+)
+
+@Serializable
+data class HomeResponseDto(
+    @SerialName("meta") val meta: HomeMetaDto? = null,
+    @SerialName("featured") val featured: FeaturedSectionDto? = null,
+    @SerialName("virtual_rooms") val virtualRooms: List<ContentItemDto> = emptyList(),
+    @SerialName("recent_posts") val recentPosts: List<ContentItemDto> = emptyList(),
 )

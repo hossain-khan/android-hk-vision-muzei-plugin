@@ -2,9 +2,11 @@ package com.hossainkhan.vision.data.repository
 
 import android.content.Context
 import com.hossainkhan.vision.data.model.ContentItem
+import com.hossainkhan.vision.data.model.HomeData
 import com.hossainkhan.vision.data.model.SiteInfo
 import com.hossainkhan.vision.data.network.VisionApi
 import com.hossainkhan.vision.data.network.dto.ContentItemDto
+import com.hossainkhan.vision.data.network.dto.HomeResponseDto
 import com.hossainkhan.vision.data.network.dto.PaginatedItemsResponseDto
 import com.hossainkhan.vision.data.network.dto.SiteResponseDto
 import com.hossainkhan.vision.data.network.dto.toDomain
@@ -57,6 +59,8 @@ internal class FileVisionSnapshotStore(
 }
 
 interface VisionRepository {
+    suspend fun getHome(forceRefresh: Boolean = false): Result<HomeData>
+
     suspend fun getProjects(forceRefresh: Boolean = false): Result<List<ContentItem>>
 
     suspend fun getProject(slug: String): Result<ContentItem>
@@ -79,10 +83,22 @@ internal class VisionRepositoryImpl(
     private val snapshotStore: VisionSnapshotStore,
     private val json: Json,
 ) : VisionRepository {
+    private var cachedHome: HomeData? = null
     private var cachedProjects: List<ContentItem>? = null
     private var cachedPosts: List<ContentItem>? = null
     private var cachedPages: List<ContentItem>? = null
     private var cachedSite: SiteInfo? = null
+
+    override suspend fun getHome(forceRefresh: Boolean): Result<HomeData> {
+        if (!forceRefresh) cachedHome?.let { return Result.success(it) }
+        return fetchWithSnapshot(
+            snapshotKey = SNAPSHOT_HOME,
+            remote = { api.getHome() },
+            decode = { raw -> json.decodeFromString<HomeResponseDto>(raw) },
+            encode = { dto -> json.encodeToString(dto) },
+            map = { dto -> dto.toDomain() },
+        ).onSuccess { cachedHome = it }
+    }
 
     override suspend fun getProjects(forceRefresh: Boolean): Result<List<ContentItem>> {
         if (!forceRefresh) cachedProjects?.let { return Result.success(it) }
@@ -213,6 +229,7 @@ internal class VisionRepositoryImpl(
     private companion object {
         const val DEFAULT_LIMIT = 50
         const val PAGES_LIMIT = 20
+        const val SNAPSHOT_HOME = "home_v1"
         const val SNAPSHOT_PROJECTS = "projects_v1"
         const val SNAPSHOT_POSTS = "posts_v1"
         const val SNAPSHOT_PAGES = "pages_v1"

@@ -3,6 +3,9 @@ package com.hossainkhan.vision.circuit
 import com.hossainkhan.vision.data.model.ContentItem
 import com.hossainkhan.vision.data.model.ContentType
 import com.hossainkhan.vision.data.model.ExifInfo
+import com.hossainkhan.vision.data.model.FeaturedExhibition
+import com.hossainkhan.vision.data.model.FocalPoint
+import com.hossainkhan.vision.data.model.HomeData
 import com.hossainkhan.vision.data.model.SiteCounts
 import com.hossainkhan.vision.data.model.SiteInfo
 import com.hossainkhan.vision.data.preferences.ThemeMode
@@ -15,9 +18,23 @@ import java.io.IOException
 
 internal class FakeVisionRepository(
     var shouldFail: Boolean = false,
+    var homeShouldFail: Boolean = false,
     var projects: List<ContentItem> = defaultProjects(),
     var posts: List<ContentItem> = defaultPosts(),
     var pages: List<ContentItem> = defaultPages(),
+    var homeData: HomeData? =
+        HomeData(
+            featured =
+                FeaturedExhibition(
+                    item = defaultProjects().first(),
+                    mode = "pinned",
+                    eyebrow = "FEATURED EXHIBITION • 2026",
+                    ctaLabel = "Enter Exhibition",
+                    focalPoint = FocalPoint(x = 0.5f, y = 0.65f),
+                ),
+            virtualRooms = defaultProjects().drop(1),
+            recentPosts = defaultPosts(),
+        ),
     var siteInfo: SiteInfo =
         SiteInfo(
             title = "H.K. Vision",
@@ -26,6 +43,13 @@ internal class FakeVisionRepository(
             counts = SiteCounts(projects = 2, posts = 1, pages = 1),
         ),
 ) : VisionRepository {
+    override suspend fun getHome(forceRefresh: Boolean): Result<HomeData> =
+        if (shouldFail || homeShouldFail || homeData == null) {
+            Result.failure(IOException("home unavailable"))
+        } else {
+            Result.success(homeData!!)
+        }
+
     override suspend fun getProjects(forceRefresh: Boolean): Result<List<ContentItem>> =
         if (shouldFail) Result.failure(IOException("offline")) else Result.success(projects)
 

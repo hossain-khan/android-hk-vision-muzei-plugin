@@ -149,6 +149,7 @@ data class ContentItem(
     val bodyHtml: String = "",
     val galleries: List<Gallery> = emptyList(),
     val images: List<ImageAsset> = emptyList(),
+    val isFeatured: Boolean = false,
 ) {
     /**
      * Ordered unique list of images combining featured, galleries, and inline images.
@@ -215,6 +216,28 @@ data class PaginationInfo(
 data class PaginatedResult<T>(
     val items: List<T>,
     val pagination: PaginationInfo,
+)
+
+@Immutable
+data class FocalPoint(
+    val x: Float,
+    val y: Float,
+)
+
+@Immutable
+data class FeaturedExhibition(
+    val item: ContentItem,
+    val mode: String = "newest",
+    val eyebrow: String? = null,
+    val ctaLabel: String? = null,
+    val focalPoint: FocalPoint? = null,
+)
+
+@Immutable
+data class HomeData(
+    val featured: FeaturedExhibition? = null,
+    val virtualRooms: List<ContentItem> = emptyList(),
+    val recentPosts: List<ContentItem> = emptyList(),
 )
 
 @Immutable
